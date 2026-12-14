@@ -1,3 +1,595 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1b5e20" />
+  <title>AgroSafe CY — Βάση Φυτοπροστατευτικών Κύπρου</title>
+  <style>
+    :root {
+      --bg: #f1f5f2;
+      --card: #ffffff;
+      --primary: #1b5e20;
+      --primary-hover: #2e7d32;
+      --primary-soft: #e8f5e9;
+      --text: #1a241c;
+      --muted: #5a695e;
+      --border: #d5e0d8;
+      --warn-bg: #fff8e1;
+      --warn-text: #8d6e00;
+      --err-bg: #ffebee;
+      --err-text: #b71c1c;
+      --moa-bg: #e3f2fd;
+      --moa-text: #0d47a1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, #164e1b, #2e7d32);
+      color: #fff;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.83rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .top-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+    }
+
+    .status-error {
+      background: var(--err-bg);
+      color: var(--err-text);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: var(--primary-hover); }
+
+    .btn.secondary {
+      background: #eef3ef;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn.danger {
+      background: #c62828;
+      color: #fff;
+    }
+
+    .btn.danger:hover {
+      background: #a81e1e;
+    }
+
+    .crop-manager-panel {
+      display: none;
+      background: var(--card);
+      border: 2px solid #9ec5a5;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    }
+
+    .crop-manager-panel.open {
+      display: block;
+    }
+
+    .crop-manager-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .crop-manager-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .crop-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .crop-manager-msg {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .search-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .mode-selector-wrap {
+      background: var(--primary-soft);
+      border: 1px solid #c5dec9;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mode-selector-wrap label {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+
+    .mode-selector-wrap select {
+      flex: 1;
+      min-width: 240px;
+      font-weight: 600;
+      border-color: #9ec5a5;
+    }
+
+    .submenu-area { padding-top: 2px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="search"], input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="search"]:focus, input[type="text"]:focus, select:focus {
+      outline: 2px solid #81c784;
+      border-color: var(--primary);
+    }
+
+    .alpha-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .alpha-btn {
+      background: #f4f7f4;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .alpha-btn.active, .alpha-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    .product-title {
+      margin: 0;
+      font-size: 1.12rem;
+      color: var(--primary);
+    }
+
+    .badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge.moa {
+      background: var(--moa-bg);
+      color: var(--moa-text);
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+
+    details.uses-accordion {
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafcfa;
+      overflow: hidden;
+    }
+
+    details.uses-accordion > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: #f3f8f4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+
+    details.uses-accordion > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.uses-accordion > summary:hover {
+      background: #e7f3e9;
+    }
+
+    .accordion-chevron {
+      display: inline-block;
+      transition: transform 0.18s ease;
+      font-size: 0.78rem;
+      margin-right: 6px;
+    }
+
+    details.uses-accordion[open] > summary .accordion-chevron {
+      transform: rotate(90deg);
+    }
+
+    details.uses-accordion[open] > summary {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f5f9f6;
+      font-weight: 600;
+    }
+
+    tr.highlight-row { background: #f1f8e9; }
+
+    .phi-pill {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .empty {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+    }
+
+    a.pdf-link {
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    a.pdf-link:hover { text-decoration: underline; }
+  
+    .badge-sync {
+      background: #e8f5e9;
+      color: #1b5e20;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>AgroSafe CY — Βάση Φυτοπροστατευτικών Κύπρου</h1>
+        <p>Αναζήτηση ανά Καλλιέργεια &amp; Εχθρό, Διανομέα, Εμπορικό Όνομα, Δραστική Ουσία ή Κατηγορία &amp; Ομάδα Τρόπου Δράσης</p>
+      </div>
+      <div>
+        <label for="jsonFileInput" class="btn" style="background:#fff; color:#1b5e20;">Φόρτωση cyagrosafe_db.json</label>
+        <input type="file" id="jsonFileInput" accept=".json,application/json,text/plain" hidden />
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="top-bar">
+      <span id="dbStatus">Δεν έχει φορτωθεί βάση ακόμα.</span>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <strong id="countsText">0 σκευάσματα</strong>
+        <span id="syncBadge" class="badge-sync">Έτοιμο</span>
+        <button type="button" id="syncRemoteBtn" class="btn secondary" style="padding:6px 10px; font-size:0.82rem;">↻ Ενημέρωση Βάσης</button>
+        <button type="button" id="setRemoteUrlBtn" class="btn secondary" style="padding:6px 10px; font-size:0.82rem;">URL Βάσης</button>
+        <button type="button" id="toggleCropManagerBtn" class="btn secondary" style="padding:6px 10px; font-size:0.82rem;">Διαχείριση Καλλιεργειών</button>
+        <button type="button" id="resetFiltersBtn" class="btn secondary" style="padding:6px 10px; font-size:0.82rem;">Καθαρισμός φίλτρων</button>
+      </div>
+    </div>
+
+    <section id="cropManagerPanel" class="crop-manager-panel">
+      <div class="crop-manager-header">
+        <h2>Αλλαγή ή Αφαίρεση Καλλιεργειών</h2>
+        <button type="button" id="closeCropManagerBtn" class="btn secondary" style="padding:5px 10px; font-size:0.8rem;">Κλείσιμο</button>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="manageTargetCropSelect">1. Επιλογή τρέχουσας καλλιέργειας</label>
+          <select id="manageTargetCropSelect">
+            <option value="">-- Επιλέξτε καλλιέργεια --</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label" for="manageNewCropInput">2. Νέο όνομα καλλιέργειας (για αλλαγή)</label>
+          <input type="text" id="manageNewCropInput" placeholder="π.χ. Αβοκάντο ή Αγγούρι..." />
+        </div>
+
+        <div>
+          <label class="field-label" for="managePresetCropSelect">Ή επιλογή έτοιμου ονόματος</label>
+          <select id="managePresetCropSelect">
+            <option value="">-- Επιλογή από υπάρχουσες --</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.85rem; cursor:pointer;">
+          <input type="checkbox" id="removeEmptyUseRowCheck" checked />
+          Αν αφαιρεθεί η μοναδική καλλιέργεια μιας γραμμής χρήσης, να διαγράφεται ολόκληρη η γραμμή χρήσης
+        </label>
+      </div>
+
+      <div class="crop-actions-row">
+        <button type="button" id="renameCropBtn" class="btn">Αλλαγή καλλιέργειας</button>
+        <button type="button" id="removeCropBtn" class="btn danger">Αφαίρεση καλλιέργειας</button>
+        <button type="button" id="downloadJsonBtn" class="btn secondary">Λήψη ενημερωμένου JSON</button>
+      </div>
+
+      <div id="cropManagerMsg" class="crop-manager-msg"></div>
+    </section>
+
+    <section class="search-box">
+      <div class="mode-selector-wrap">
+        <label for="searchModeSelect">Αναζήτηση ανά:</label>
+        <select id="searchModeSelect" aria-label="Επιλογή τρόπου αναζήτησης">
+          <option value="tab-crop-pest">1. Καλλιέργεια &amp; Εχθρός / Ασθένεια</option>
+          <option value="tab-distributor">2. Διανομέας</option>
+          <option value="tab-name">3. Εμπορικό Όνομα Σκευάσματος</option>
+          <option value="tab-active">4. Δραστική Ουσία</option>
+          <option value="tab-category">5. Κατηγορία &amp; Ομάδα Τρόπου Δράσης</option>
+          <option value="tab-all">6. Ελεύθερη Αναζήτηση (παντού)</option>
+        </select>
+      </div>
+
+      <div class="submenu-area">
+        <div id="tab-crop-pest" class="tab-panel active">
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="cropSelect">Επιλογή Καλλιέργειας</label>
+              <select id="cropSelect">
+                <option value="">-- Όλες οι καλλιέργειες --</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="pestSelect">Εχθρός, Ασθένεια ή Ζιζάνιο</label>
+              <select id="pestSelect">
+                <option value="">-- Όλοι οι εχθροί / ασθένειες --</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="cropCatSelect">Κατηγορία (προαιρετικό)</label>
+              <select id="cropCatSelect">
+                <option value="">-- Όλες οι κατηγορίες --</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="cropMoaSelect">Ομάδα Τρόπου Δράσης (προαιρετικό)</label>
+              <select id="cropMoaSelect">
+                <option value="">-- Όλες οι ομάδες --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-distributor" class="tab-panel">
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="distributorSelect">Επιλογή Διανομέα</label>
+              <select id="distributorSelect">
+                <option value="">-- Όλοι οι διανομείς --</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="distributorSearchInput">Ή αναζήτηση διανομέα</label>
+              <input type="search" id="distributorSearchInput" placeholder="π.χ. Alevras, όνομα εταιρείας..." />
+            </div>
+            <div>
+              <label class="field-label" for="distributorCropSelect">Καλλιέργεια (προαιρετικό)</label>
+              <select id="distributorCropSelect">
+                <option value="">-- Όλες οι καλλιέργειες --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-name" class="tab-panel">
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="nameSelect">Επιλογή Σκευάσματος από λίστα</label>
+              <select id="nameSelect">
+                <option value="">-- Επιλέξτε σκεύασμα --</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="nameSearchInput">Ή πληκτρολογήστε όνομα / αρ. άδειας</label>
+              <input type="search" id="nameSearchInput" placeholder="π.χ. Serenade, Score, 3710-P..." />
+            </div>
+          </div>
+          <div class="alpha-bar" id="alphaBar"></div>
+        </div>
+
+        <div id="tab-active" class="tab-panel">
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="activeSelect">Επιλογή Δραστικής Ουσίας</label>
+              <select id="activeSelect">
+                <option value="">-- Επιλέξτε δραστική ουσία --</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="activeSearchInput">Ή αναζήτηση δραστικής ουσίας</label>
+              <input type="search" id="activeSearchInput" placeholder="π.χ. Bacillus, difenoconazole, copper..." />
+            </div>
+          </div>
+        </div>
+
         <div id="tab-category" class="tab-panel">
           <div class="form-grid">
             <div>
