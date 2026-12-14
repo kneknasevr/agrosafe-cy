@@ -1,0 +1,9 @@
+{
+  "appId": "cy.evripidis.cyagrosafe",
+  "appName": "CyAgroSafe",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "cyagrosafe",
+  "version": "1.0.0",
+  "description": "CyAgroSafe - \u0392\u03ac\u03c3\u03b7 \u03a6\u03c5\u03c4\u03bf\u03c0\u03c1\u03bf\u03c3\u03c4\u03b1\u03c4\u03b5\u03c5\u03c4\u03b9\u03ba\u03ce\u03bd \u039a\u03cd\u03c0\u03c1\u03bf\u03c5",
+  "private": true,
+  "scripts": {
+    "cap:init": "npx cap add android",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.1",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/filesystem": "^6.0.1",
+    "@capacitor/share": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
