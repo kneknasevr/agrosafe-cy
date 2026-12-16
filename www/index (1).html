@@ -1,0 +1,4071 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1b5e20" />
+  <title>AgroSafe CY — Βάση Φυτοπροστατευτικών Κύπρου</title>
+  <style>
+    :root {
+      --bg: #f1f5f2;
+      --card: #ffffff;
+      --primary: #1b5e20;
+      --primary-hover: #2e7d32;
+      --primary-soft: #e8f5e9;
+      --text: #1a241c;
+      --muted: #5a695e;
+      --border: #d5e0d8;
+      --warn-bg: #fff8e1;
+      --warn-text: #8d6e00;
+      --err-bg: #ffebee;
+      --err-text: #b71c1c;
+      --moa-bg: #e3f2fd;
+      --moa-text: #0d47a1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, #164e1b, #2e7d32);
+      color: #fff;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.83rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .top-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+    }
+
+    .status-error {
+      background: var(--err-bg);
+      color: var(--err-text);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: var(--primary-hover); }
+
+    .btn.secondary {
+      background: #eef3ef;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn.danger {
+      background: #c62828;
+      color: #fff;
+    }
+
+    .btn.danger:hover {
+      background: #a81e1e;
+    }
+
+    .crop-manager-panel {
+      display: none;
+      background: var(--card);
+      border: 2px solid #9ec5a5;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    }
+
+    .crop-manager-panel.open {
+      display: block;
+    }
+
+    .crop-manager-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .crop-manager-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .crop-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .crop-manager-msg {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .search-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .mode-selector-wrap {
+      background: var(--primary-soft);
+      border: 1px solid #c5dec9;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mode-selector-wrap label {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+
+    .mode-selector-wrap select {
+      flex: 1;
+      min-width: 240px;
+      font-weight: 600;
+      border-color: #9ec5a5;
+    }
+
+    .submenu-area { padding-top: 2px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="search"], input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="search"]:focus, input[type="text"]:focus, select:focus {
+      outline: 2px solid #81c784;
+      border-color: var(--primary);
+    }
+
+    .alpha-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .alpha-btn {
+      background: #f4f7f4;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .alpha-btn.active, .alpha-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+
+    .product-title {
+      margin: 0;
+      font-size: 1.12rem;
+      color: var(--primary);
+    }
+
+    .badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge.moa {
+      background: var(--moa-bg);
+      color: var(--moa-text);
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+
+    details.uses-accordion {
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafcfa;
+      overflow: hidden;
+    }
+
+    details.uses-accordion > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: #f3f8f4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+
+    details.uses-accordion > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.uses-accordion > summary:hover {
+      background: #e7f3e9;
+    }
+
+    .accordion-chevron {
+      display: inline-block;
+      transition: transform 0.18s ease;
+      font-size: 0.78rem;
+      margin-right: 6px;
+    }
+
+    details.uses-accordion[open] > summary .accordion-chevron {
+      transform: rotate(90deg);
+    }
+
+    details.uses-accordion[open] > summary {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f5f9f6;
+      font-weight: 600;
+    }
+
+    tr.highlight-row { background: #f1f8e9; }
+
+    .phi-pill {
+      display: inline-block;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .empty {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+    }
+
+    a.pdf-link {
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    a.pdf-link:hover { text-decoration: underline; }
+  
+
+        .dd-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .dd-native-hidden {
+      position: absolute !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden !important;
+    }
+
+    .dd-trigger {
+      width: 100%;
+      padding: 10px 34px 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      line-height: 1.3;
+    }
+
+    .dd-trigger:hover {
+      border-color: #9ec5a5;
+    }
+
+    .dd-trigger:focus,
+    .dd-wrapper.open .dd-trigger {
+      outline: 2px solid #81c784;
+      border-color: var(--primary);
+    }
+
+    .dd-trigger-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .dd-arrow {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.78rem;
+      color: var(--muted);
+      pointer-events: none;
+      transition: transform 0.15s ease;
+    }
+
+    .dd-wrapper.open .dd-arrow {
+      transform: translateY(-50%) rotate(180deg);
+    }
+
+    .dd-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 1200;
+      background: #fff;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      overflow: hidden;
+    }
+
+    .dd-wrapper.open .dd-menu {
+      display: block;
+    }
+
+    .dd-search-box {
+      position: relative;
+      padding: 8px;
+      background: #f5f9f6;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+    }
+
+    .dd-search-input {
+      width: 100% !important;
+      padding: 8px 28px 8px 10px !important;
+      font-size: 0.88rem !important;
+      border: 1px solid #b7d3bc !important;
+      border-radius: 6px !important;
+      background: #fff !important;
+      color: var(--text) !important;
+    }
+
+    .dd-search-input:focus {
+      outline: 2px solid #81c784 !important;
+      border-color: var(--primary) !important;
+    }
+
+    .dd-search-clear {
+      position: absolute;
+      right: 14px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      display: none;
+    }
+
+    .dd-search-clear.visible {
+      display: block;
+    }
+
+    .dd-options-list {
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 4px 0;
+    }
+
+    .dd-option {
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--text);
+      border-bottom: 1px solid #f2f6f3;
+    }
+
+    .dd-option:last-child {
+      border-bottom: none;
+    }
+
+    .dd-option:hover,
+    .dd-option.highlighted {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .dd-option.selected {
+      background: #d8edd9;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .dd-empty {
+      padding: 12px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .badge-sync {
+      background: #e8f5e9;
+      color: #1b5e20;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>AgroSafe CY — Βάση Φυτοπροστατευτικών Κύπρου</h1>
+        <p>Αναζήτηση ανά Καλλιέργεια &amp; Εχθρό, Διανομέα, Εμπορικό Όνομα, Δραστική Ουσία ή Κατηγορία &amp; Ομάδα Τρόπου Δράσης</p>
+      </div>
+      <div>
+        <label for="jsonFileInput" class="btn" style="background:#fff; color:#1b5e20;">Φόρτωση cyagrosafe_db.json</label>
+        <input type="file" id="jsonFileInput" accept=".json,application/json,text/plain" hidden />
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="top-bar">
+      <span id="dbStatus">Δεν έχει φορτωθεί βάση ακόμα.</span>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <strong id="countsText">0 σκευάσματα</strong>
+        <span id="syncBadge" class="badge-sync">Έτοιμο</span>
+        <button type="button" id="syncRemoteBtn" class="btn secondary" style="padding:6px 10px; font-size:0.82rem;">↻ Ενημέρωση Βάσης</button>
+        <button type="button" id="setRemoteUrlBtn" class="btn secondary" style="padding:6px 10px; font-size:0.82rem;">URL Βάσης</button>
+        <button type="button" id="toggleCropManagerBtn" class="btn secondary" style="padding:6px 10px; font-size:0.82rem;">Διαχείριση Καλλιεργειών</button>
+        <button type="button" id="resetFiltersBtn" class="btn secondary" style="padding:6px 10px; font-size:0.82rem;">Καθαρισμός φίλτρων</button>
+      </div>
+    </div>
+
+    <section id="cropManagerPanel" class="crop-manager-panel">
+      <div class="crop-manager-header">
+        <h2>Αλλαγή ή Αφαίρεση Καλλιεργειών</h2>
+        <button type="button" id="closeCropManagerBtn" class="btn secondary" style="padding:5px 10px; font-size:0.8rem;">Κλείσιμο</button>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="manageTargetCropSelect">1. Επιλογή τρέχουσας καλλιέργειας</label>
+          <select id="manageTargetCropSelect">
+            <option value="">-- Επιλέξτε καλλιέργεια --</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label" for="manageNewCropInput">2. Νέο όνομα καλλιέργειας (για αλλαγή)</label>
+          <input type="text" id="manageNewCropInput" placeholder="π.χ. Αβοκάντο ή Αγγούρι..." />
+        </div>
+
+        <div>
+          <label class="field-label" for="managePresetCropSelect">Ή επιλογή έτοιμου ονόματος</label>
+          <select id="managePresetCropSelect">
+            <option value="">-- Επιλογή από υπάρχουσες --</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.85rem; cursor:pointer;">
+          <input type="checkbox" id="removeEmptyUseRowCheck" checked />
+          Αν αφαιρεθεί η μοναδική καλλιέργεια μιας γραμμής χρήσης, να διαγράφεται ολόκληρη η γραμμή χρήσης
+        </label>
+      </div>
+
+      <div class="crop-actions-row">
+        <button type="button" id="renameCropBtn" class="btn">Αλλαγή καλλιέργειας</button>
+        <button type="button" id="removeCropBtn" class="btn danger">Αφαίρεση καλλιέργειας</button>
+        <button type="button" id="downloadJsonBtn" class="btn secondary">Λήψη ενημερωμένου JSON</button>
+      </div>
+
+      <div id="cropManagerMsg" class="crop-manager-msg"></div>
+
+      <div id="savedCropRulesBox" style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <strong style="font-size:0.9rem; color:var(--primary);">Μόνιμοι Κανόνες Καλλιεργειών (διατηρούνται σε κάθε ενημέρωση βάσης)</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="exportCropRulesBtn" class="btn secondary" style="padding:4px 9px; font-size:0.78rem;">Εξαγωγή κανόνων JSON</button>
+            <button type="button" id="importCropRulesBtn" class="btn secondary" style="padding:4px 9px; font-size:0.78rem;">Εισαγωγή κανόνων</button>
+            <button type="button" id="clearCropRulesBtn" class="btn secondary" style="padding:4px 9px; font-size:0.78rem;">Καθαρισμός κανόνων</button>
+            <input type="file" id="cropRulesFileInput" accept=".json,application/json,text/plain" hidden />
+          </div>
+        </div>
+        <div id="savedCropRulesList" style="font-size:0.84rem; color:var(--muted);">Δεν υπάρχουν αποθηκευμένοι μόνιμοι κανόνες ακόμα.</div>
+      </div>
+    </section>
+
+    <section class="search-box">
+      <div class="mode-selector-wrap">
+        <label for="searchModeSelect">Αναζήτηση ανά:</label>
+        <select id="searchModeSelect" aria-label="Επιλογή τρόπου αναζήτησης">
+          <option value="tab-crop-pest">1. Καλλιέργεια &amp; Εχθρός / Ασθένεια</option>
+          <option value="tab-distributor">2. Διανομέας</option>
+          <option value="tab-name">3. Εμπορικό Όνομα Σκευάσματος</option>
+          <option value="tab-active">4. Δραστική Ουσία</option>
+          <option value="tab-category">5. Κατηγορία &amp; Ομάδα Τρόπου Δράσης</option>
+          <option value="tab-all">6. Ελεύθερη Αναζήτηση (παντού)</option>
+        </select>
+      </div>
+
+      <div class="submenu-area">
+        <div id="tab-crop-pest" class="tab-panel active">
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="cropSelect">Επιλογή Καλλιέργειας</label>
+              <select id="cropSelect">
+                <option value="">-- Όλες οι καλλιέργειες --</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="pestSelect">Εχθρός, Ασθένεια ή Ζιζάνιο</label>
+              <select id="pestSelect">
+                <option value="">-- Όλοι οι εχθροί / ασθένειες --</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="cropCatSelect">Κατηγορία (προαιρετικό)</label>
+              <select id="cropCatSelect">
+                <option value="">-- Όλες οι κατηγορίες --</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="cropMoaSelect">Ομάδα Τρόπου Δράσης (προαιρετικό)</label>
+              <select id="cropMoaSelect">
+                <option value="">-- Όλες οι ομάδες --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-distributor" class="tab-panel">
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="distributorSelect">Επιλογή Διανομέα</label>
+              <select id="distributorSelect">
+                <option value="">-- Όλοι οι διανομείς --</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="distributorSearchInput">Ή αναζήτηση διανομέα</label>
+              <input type="search" id="distributorSearchInput" placeholder="π.χ. Alevras, όνομα εταιρείας..." />
+            </div>
+            <div>
+              <label class="field-label" for="distributorCropSelect">Καλλιέργεια (προαιρετικό)</label>
+              <select id="distributorCropSelect">
+                <option value="">-- Όλες οι καλλιέργειες --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-name" class="tab-panel">
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="nameSelect">Επιλογή Σκευάσματος από λίστα</label>
+              <select id="nameSelect">
+                <option value="">-- Επιλέξτε σκεύασμα --</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="nameSearchInput">Ή πληκτρολογήστε όνομα / αρ. άδειας</label>
+              <input type="search" id="nameSearchInput" placeholder="π.χ. Serenade, Score, 3710-P..." />
+            </div>
+          </div>
+          <div class="alpha-bar" id="alphaBar"></div>
+        </div>
+
+        <div id="tab-active" class="tab-panel">
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="activeSelect">Επιλογή Δραστικής Ουσίας</label>
+              <select id="activeSelect">
+                <option value="">-- Επιλέξτε δραστική ουσία --</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="activeSearchInput">Ή αναζήτηση δραστικής ουσίας</label>
+              <input type="search" id="activeSearchInput" placeholder="π.χ. Bacillus, difenoconazole, copper..." />
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-category" class="tab-panel">
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="categorySelect">Επιλογή Κατηγορίας Φυτοπροστατευτικού</label>
+              <select id="categorySelect">
+                <option value="">-- Όλες οι κατηγορίες --</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="catMoaSelect">Ομάδα Τρόπου Δράσης</label>
+              <select id="catMoaSelect">
+                <option value="">-- Όλες οι ομάδες τρόπου δράσης --</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="catCropSelect">Φιλτράρισμα σε Καλλιέργεια (προαιρετικό)</label>
+              <select id="catCropSelect">
+                <option value="">-- Όλες οι καλλιέργειες --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-all" class="tab-panel">
+          <label class="field-label" for="globalSearchInput">Αναζήτηση σε όλα τα πεδία (όνομα, διανομέας, δραστική, καλλιέργεια, ασθένεια, ομάδα τρόπου δράσης, άδεια)</label>
+          <input type="search" id="globalSearchInput" placeholder="π.χ. αγγούρι, ελιά δάκος, M1, διανομέας, περονόσπορος..." />
+        </div>
+      </div>
+    </section>
+
+    <div class="summary-strip">
+      <span id="filterSummary"></span>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button type="button" id="expandAllUsesBtn" class="btn secondary" style="padding:4px 9px; font-size:0.8rem;">▶ Άνοιγμα όλων</button>
+        <button type="button" id="collapseAllUsesBtn" class="btn secondary" style="padding:4px 9px; font-size:0.8rem;">▼ Κλείσιμο όλων</button>
+        <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="onlyMatchingRowsCheck" checked />
+          Εμφάνιση μόνο των σχετικών καλλιεργειών/χρήσεων ανά κάρτα
+        </label>
+      </div>
+    </div>
+
+    <div id="resultsContainer">
+      <div class="empty">
+        Πάτησε <strong>«Φόρτωση cyagrosafe_db.json»</strong> πάνω δεξιά για να φορτώσεις τη βάση δεδομένων.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_NAME = 'CyAgroSafeDB';
+    const STORE_NAME = 'datasets';
+    const DATA_KEY = 'cyagrosafe_main';
+    const LEGACY_STORAGE_KEY = 'cyagrosafe_db_v1';
+    const ALEVRA_CANONICAL_NAME = 'E H Alevras & Sons Agricultural House';
+
+    let products = [];
+    let activeTab = 'tab-crop-pest';
+    let selectedLetter = '';
+
+    const searchModeSelect = document.getElementById('searchModeSelect');
+    const fileInput = document.getElementById('jsonFileInput');
+    const dbStatus = document.getElementById('dbStatus');
+    const countsText = document.getElementById('countsText');
+    const filterSummary = document.getElementById('filterSummary');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+    const onlyMatchingRowsCheck = document.getElementById('onlyMatchingRowsCheck');
+
+    const toggleCropManagerBtn = document.getElementById('toggleCropManagerBtn');
+    const closeCropManagerBtn = document.getElementById('closeCropManagerBtn');
+    const cropManagerPanel = document.getElementById('cropManagerPanel');
+    const manageTargetCropSelect = document.getElementById('manageTargetCropSelect');
+    const manageNewCropInput = document.getElementById('manageNewCropInput');
+    const managePresetCropSelect = document.getElementById('managePresetCropSelect');
+    const removeEmptyUseRowCheck = document.getElementById('removeEmptyUseRowCheck');
+    const renameCropBtn = document.getElementById('renameCropBtn');
+    const removeCropBtn = document.getElementById('removeCropBtn');
+    const downloadJsonBtn = document.getElementById('downloadJsonBtn');
+    const cropManagerMsg = document.getElementById('cropManagerMsg');
+    const savedCropRulesList = document.getElementById('savedCropRulesList');
+    const exportCropRulesBtn = document.getElementById('exportCropRulesBtn');
+    const importCropRulesBtn = document.getElementById('importCropRulesBtn');
+    const clearCropRulesBtn = document.getElementById('clearCropRulesBtn');
+    const cropRulesFileInput = document.getElementById('cropRulesFileInput');
+
+    const cropSelect = document.getElementById('cropSelect');
+    const pestSelect = document.getElementById('pestSelect');
+    const cropCatSelect = document.getElementById('cropCatSelect');
+    const cropMoaSelect = document.getElementById('cropMoaSelect');
+    const distributorSelect = document.getElementById('distributorSelect');
+    const distributorSearchInput = document.getElementById('distributorSearchInput');
+    const distributorCropSelect = document.getElementById('distributorCropSelect');
+    const nameSelect = document.getElementById('nameSelect');
+    const nameSearchInput = document.getElementById('nameSearchInput');
+    const alphaBar = document.getElementById('alphaBar');
+    const activeSelect = document.getElementById('activeSelect');
+    const activeSearchInput = document.getElementById('activeSearchInput');
+    const categorySelect = document.getElementById('categorySelect');
+    const catMoaSelect = document.getElementById('catMoaSelect');
+    const catCropSelect = document.getElementById('catCropSelect');
+    const globalSearchInput = document.getElementById('globalSearchInput');
+
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToIDB(data) {
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(data, DATA_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadFromIDB() {
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(DATA_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function normalizeText(str) {
+      return (str ?? '')
+        .toString()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/ς/g, 'σ')
+        .trim();
+    }
+
+    function escapeHtml(value) {
+      return (value ?? '')
+        .toString()
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function sortGreek(arr) {
+      return arr.sort((a, b) => a.localeCompare(b, 'el', { numeric: true, sensitivity: 'base' }));
+    }
+
+        function getModificationDate(p) {
+      if (!p || typeof p !== 'object') return '';
+      const candidates = [
+        p.modificationDate,
+        p.modifiedDate,
+        p.amendmentDate,
+        p.lastModifiedDate,
+        p.updateDate,
+        p.updatedDate,
+        p.dateModified,
+        p.modification_date,
+        p.modified_date,
+        p.amendment_date,
+        p.ημερομηνιαΤροποποιησης,
+        p.τροποποιηση
+      ];
+      for (const val of candidates) {
+        if (val !== undefined && val !== null) {
+          const s = val.toString().trim();
+          if (s && s !== '-' && normalizeText(s) !== 'δεν αναφερεται') {
+            return s;
+          }
+        }
+      }
+      return '';
+    }
+
+    function stripMoaPrefix(val) {
+      if (val === undefined || val === null) return '';
+      let s = val.toString().trim();
+      if (!s || s === '-' || normalizeText(s) === 'δεν αναφερεται') return '';
+      s = s
+        .replace(/^(διαχείριση\s*ανθεκτικότητας\s*:?\s*)?(ομάδα\s*τρόπου\s*δράσης\s*:?\s*)/i, '')
+        .replace(/\b(?:frac|irac|hrac)\s*(?:group\s*|ομάδα\s*)?[:\-]?\s*/gi, '')
+        .trim();
+      if (!s || s === '-' || normalizeText(s) === 'δεν αναφερεται') return '';
+      return s;
+    }
+
+    const MOA_ACTIVE_RULES = [
+      // Insecticides / Acaricides (IRAC codes without prefix)
+      { type: 'insect', code: '1A', match: ['carbaryl', 'carbofuran', 'methomyl', 'formetanate', 'pirimicarb', 'oxamyl', 'thiodicarb', 'bendiocarb', 'carbosulfan'] },
+      { type: 'insect', code: '1B', match: ['chlorpyrifos', 'malathion', 'dimethoate', 'diazinon', 'phosmet', 'pirimiphos-methyl', 'fenitrothion', 'acephate', 'fenthion'] },
+      { type: 'insect', code: '2B', match: ['fipronil', 'ethiprole'] },
+      { type: 'insect', code: '3A', match: ['lambda-cyhalothrin', 'deltamethrin', 'alpha-cypermethrin', 'cypermethrin', 'tau-fluvalinate', 'permethrin', 'bifenthrin', 'cyfluthrin', 'esfenvalerate', 'etofenprox', 'acrinathrin'] },
+      { type: 'insect', code: '4A', match: ['acetamiprid', 'imidacloprid', 'thiamethoxam', 'clothianidin', 'thiacloprid', 'dinotefuran'] },
+      { type: 'insect', code: '4D', match: ['flupyradifurone'] },
+      { type: 'insect', code: '5', match: ['spinosad', 'spinetoram'] },
+      { type: 'insect', code: '6', match: ['abamectin', 'emamectin', 'milbemectin', 'lepimectin'] },
+      { type: 'insect', code: '7A', match: ['fenoxycarb', 'pyriproxyfen', 'methoprene', 'hydroprene'] },
+      { type: 'insect', code: '9B', match: ['pymetrozine', 'pyrifluquinazon'] },
+      { type: 'insect', code: '9D', match: ['afidopyropen'] },
+      { type: 'insect', code: '10A', match: ['clofentezine', 'hexythiazox'] },
+      { type: 'insect', code: '10B', match: ['etoxazole'] },
+      { type: 'insect', code: '11A', match: ['bacillus thuringiensis'] },
+      { type: 'insect', code: '12A', match: ['diafenthiuron'] },
+      { type: 'insect', code: '13', match: ['chlorfenapyr'] },
+      { type: 'insect', code: '15', match: ['lufenuron', 'novaluron', 'diflubenzuron', 'teflubenzuron', 'hexaflumuron', 'chlorfluazuron'] },
+      { type: 'insect', code: '16', match: ['buprofezin'] },
+      { type: 'insect', code: '17', match: ['cyromazine'] },
+      { type: 'insect', code: '18', match: ['tebufenozide', 'methoxyfenozide', 'chromafenozide'] },
+      { type: 'insect', code: '20B', match: ['acequinocyl'] },
+      { type: 'insect', code: '20D', match: ['hydramethylnon'] },
+      { type: 'insect', code: '21A', match: ['fenpyroximate', 'pyridaben', 'tebufenpyrad', 'tolfenpyrad', 'fenazaquin'] },
+      { type: 'insect', code: '22A', match: ['indoxacarb'] },
+      { type: 'insect', code: '22B', match: ['metaflumizone'] },
+      { type: 'insect', code: '23', match: ['spirotetramat', 'spiromesifen', 'spirodiclofen'] },
+      { type: 'insect', code: '28', match: ['chlorantraniliprole', 'cyantraniliprole', 'flubendiamide'] },
+      { type: 'insect', code: '29', match: ['flonicamid'] },
+
+      // Fungicides (FRAC codes without prefix)
+      { type: 'fungus', code: '1', match: ['thiophanate-methyl', 'carbendazim', 'benomyl'] },
+      { type: 'fungus', code: '2', match: ['iprodione', 'procymidone', 'vinclozolin'] },
+      { type: 'fungus', code: '3', match: ['difenoconazole', 'tebuconazole', 'mefentrifluconazole', 'prothioconazole', 'penconazole', 'myclobutanil', 'propiconazole', 'epoxiconazole', 'cyproconazole', 'flutriafol', 'metconazole', 'paclobutrazol', 'triflumizole'] },
+      { type: 'fungus', code: '4', match: ['metalaxyl', 'mefenoxam', 'metalaxyl-m', 'benalaxyl', 'oxadixyl'] },
+      { type: 'fungus', code: '7', match: ['boscalid', 'fluxapyroxad', 'fluopyram', 'penthiopyrad', 'bixafen', 'isopyrazam', 'benzovindiflupyr', 'pydiflumetofen', 'sedaxane'] },
+      { type: 'fungus', code: '9', match: ['cyprodinil', 'mepanipyrim', 'pyrimethanil'] },
+      { type: 'fungus', code: '11', match: ['azoxystrobin', 'pyraclostrobin', 'trifloxystrobin', 'kresoxim-methyl', 'fluoxastrobin', 'famoxadone', 'fenamidone', 'picoxystrobin', 'dimoxystrobin'] },
+      { type: 'fungus', code: '12', match: ['fludioxonil', 'fenpiclonil'] },
+      { type: 'fungus', code: '13', match: ['quinoxyfen', 'proquinazid'] },
+      { type: 'fungus', code: '14', match: ['tolclofos-methyl', 'chloroneb'] },
+      { type: 'fungus', code: '17', match: ['fenhexamid', 'fenpyrazamine'] },
+      { type: 'fungus', code: '19', match: ['polyoxin'] },
+      { type: 'fungus', code: '21', match: ['cyazofamid', 'amisulbrom'] },
+      { type: 'fungus', code: '27', match: ['cymoxanil'] },
+      { type: 'fungus', code: '28', match: ['propamocarb'] },
+      { type: 'fungus', code: '29', match: ['fluazinam', 'meptyldinocap'] },
+      { type: 'fungus', code: '33', match: ['fosetyl', 'phosphorous acid', 'phosphonates', 'potassium phosphonate'] },
+      { type: 'fungus', code: '40', match: ['mandipropamid', 'dimethomorph', 'benthiavalicarb', 'iprovalicarb', 'valifenalate'] },
+      { type: 'fungus', code: '43', match: ['fluopicolide'] },
+      { type: 'fungus', code: '49', match: ['oxathiapiprolin'] },
+      { type: 'fungus', code: '50', match: ['metrafenone', 'pyriofenone'] },
+      { type: 'fungus', code: 'M1', match: ['copper', 'χαλκοσ', 'bordeaux', 'βορδιγαλειοσ'] },
+      { type: 'fungus', code: 'M2', match: ['sulfur', 'sulphur', 'θειο'] },
+      { type: 'fungus', code: 'M3', match: ['mancozeb', 'propineb', 'metiram', 'ziram', 'thiram', 'maneb', 'ferbam'] },
+      { type: 'fungus', code: 'M4', match: ['captan', 'folpet'] },
+      { type: 'fungus', code: 'M5', match: ['chlorothalonil'] },
+      { type: 'fungus', code: 'M6', match: ['dichlofluanid', 'tolylfluanid'] },
+      { type: 'fungus', code: 'M8', match: ['dithianon'] },
+
+      // Herbicides (HRAC codes without prefix)
+      { type: 'herb', code: '1', match: ['quizalofop', 'fluazifop', 'haloxyfop', 'clethodim', 'sethoxydim', 'propaquizafop', 'cycloxydim', 'pinoxaden'] },
+      { type: 'herb', code: '2', match: ['nicosulfuron', 'rimsulfuron', 'metsulfuron', 'tribenuron', 'imazamox', 'imazethapyr', 'flor合法', 'florasulam', 'thifensulfuron', 'bispyribac', 'penoxsulam', 'imazosulfuron', 'sulfosulfuron', 'iodosulfuron', 'mesosulfuron'] },
+      { type: 'herb', code: '3', match: ['pendimethalin', 'trifluralin', 'prosulfocarb'] },
+      { type: 'herb', code: '4', match: ['2,4-d', 'mcpa', 'mecoprop', 'dicamba', 'fluroxypyr', 'triclopyr', 'clopyralid', 'aminopyralid'] },
+      { type: 'herb', code: '5', match: ['metribuzin', 'terbuthylazine', 'simazine', 'atrazine', 'chlorotoluron', 'isoproturon', 'linuron', 'prometryn'] },
+      { type: 'herb', code: '6', match: ['pyridate', 'bentazone', 'bromoxynil', 'ioxynil'] },
+      { type: 'herb', code: '9', match: ['glyphosate'] },
+      { type: 'herb', code: '10', match: ['glufosinate'] },
+      { type: 'herb', code: '12', match: ['flurochloridone', 'diflufenican', 'beFlubutamid', 'beflubutamid', 'norflurazon'] },
+      { type: 'herb', code: '13', match: ['clomazone'] },
+      { type: 'herb', code: '14', match: ['oxyfluorfen', 'carfentrazone', 'pyraflufen', 'acifluorfen', 'oxadiazon'] },
+      { type: 'herb', code: '15', match: ['s-metolachlor', 'metolachlor', 'dimethenamid', 'flufenacet', 'acetochlor', 'alachlor'] },
+      { type: 'herb', code: '22', match: ['diquat', 'paraquat'] },
+      { type: 'herb', code: '27', match: ['mesotrione', 'tembotrione', 'sulcotrione', 'topramezone', 'isoxaflutole', 'bicyclopyrone'] }
+    ];
+
+    function inferMoaFromActiveIngredient(p) {
+      if (!p || typeof p !== 'object') return '';
+      const activeNorm = normalizeText(p.activeIngredient || '');
+      if (!activeNorm) return '';
+
+      const cats = extractProductCategories(p).map(c => normalizeText(c));
+      const isInsect = cats.some(c => c.includes('εντομοκτον') || c.includes('ακαρεοκτον'));
+      const isFungus = cats.some(c => c.includes('μυκητοκτον'));
+      const isHerb = cats.some(c => c.includes('ζιζανιοκτον'));
+
+      const matchedCodes = [];
+      for (const rule of MOA_ACTIVE_RULES) {
+        if (rule.type === 'insect' && isFungus && !isInsect) continue;
+        if (rule.type === 'fungus' && isInsect && !isFungus) continue;
+        if (rule.type === 'herb' && (isInsect || isFungus) && !isHerb) continue;
+
+        if (rule.match.some(m => activeNorm.includes(normalizeText(m)))) {
+          if (!matchedCodes.includes(rule.code)) {
+            matchedCodes.push(rule.code);
+          }
+        }
+      }
+      return matchedCodes.join(' + ');
+    }
+
+    function getCleanMoa(p) {
+      if (!p || typeof p !== 'object') return '';
+      const candidates = [
+        p.modeOfAction,
+        p.moa,
+        p.mode_of_action,
+        p.resistanceGroup,
+        p.fracCode,
+        p.iracCode,
+        p.hracCode,
+        p.ομαδαΤροπουΔρασης,
+        p.ομαδα_τροπου_δρασης
+      ];
+      for (const val of candidates) {
+        const cleaned = stripMoaPrefix(val);
+        if (cleaned) return cleaned;
+      }
+      return inferMoaFromActiveIngredient(p);
+    }
+
+    function getCanonicalCategoryName(rawCat) {
+      if (!rawCat) return '';
+      const trimmed = rawCat.toString().trim();
+      const norm = normalizeText(trimmed);
+      if (!norm || norm === '-' || norm === 'δεν αναφερεται') return '';
+      if (
+        norm.includes('σαλιγκαροκτον') ||
+        norm.includes('κοχλιολειματοκτον') ||
+        norm.includes('κοχλιοκτον') ||
+        norm.includes('molluscicide')
+      ) {
+        return 'Σαλιγκαροκτόνο';
+      }
+      if (norm.includes('μυκητοκτον')) return 'Μυκητοκτόνο';
+      if (norm.includes('εντομοκτον')) return 'Εντομοκτόνο';
+      if (norm.includes('ζιζανιοκτον')) return 'Ζιζανιοκτόνο';
+      if (norm.includes('ακαρεοκτον')) return 'Ακαρεοκτόνο';
+      if (norm.includes('νηματοδ') || norm.includes('nematicid')) return 'Νηματωδοκτόνο';
+      if (norm.includes('τρωκτικοκτον') || norm.includes('rodenticid')) return 'Τρωκτικοκτόνο';
+      if (norm.includes('ρυθμιστ')) return 'Ρυθμιστής Ανάπτυξης';
+      if (norm.includes('απωθητικ')) return 'Απωθητικό';
+      if (norm.includes('βακτηριοκτον')) return 'Βακτηριοκτόνο';
+      if (norm.includes('απολυμαντικ')) return 'Απολυμαντικό';
+      if (norm.includes('προσελκυστικ')) return 'Προσελκυστικό';
+      if (norm.includes('φωστοξιν')) return 'Φωστοξίνη';
+      return trimmed.charAt(0).toLocaleUpperCase('el') + trimmed.slice(1);
+    }
+
+    function extractProductCategories(p) {
+      if (!p || typeof p !== 'object') return [];
+      const cats = new Set();
+
+      const rawCat = (p.category || '').toString().trim();
+      if (rawCat) {
+        rawCat.split(/\s*(?:\/|\||;|\s+και\s+)\s*/i).forEach(part => {
+          const canon = getCanonicalCategoryName(part);
+          if (canon) cats.add(canon);
+        });
+      }
+
+      const activeNorm = normalizeText(p.activeIngredient || '');
+      if (
+        activeNorm.includes('metaldehyde') ||
+        activeNorm.includes('μεταλδε') ||
+        activeNorm.includes('ferric phosphate') ||
+        activeNorm.includes('φωσφορικοσ σιδηροσ') ||
+        activeNorm.includes('methiocarb')
+      ) {
+        cats.add('Σαλιγκαροκτόνο');
+      }
+
+      if (
+        activeNorm.includes('aluminium phosphide') ||
+        activeNorm.includes('aluminum phosphide') ||
+        activeNorm.includes('aluminium phosphid') ||
+        activeNorm.includes('aluminum phosphid') ||
+        activeNorm.includes('φωσφουροσ αλουμινιου') ||
+        activeNorm.includes('φωσφουρο αλουμινιο') ||
+        activeNorm.includes('φωσφουρο αργιλιου') ||
+        activeNorm.includes('φωσφουρο αργιλι')
+      ) {
+        cats.add('Φωστοξίνη');
+      }
+
+      if (
+        activeNorm.includes('fluopyram') ||
+        activeNorm.includes('fluazaindolizine') ||
+        activeNorm.includes('oxamyl') ||
+        activeNorm.includes('fosthiazate') ||
+        activeNorm.includes('purpureocillium lilacinum') ||
+        activeNorm.includes('paecilomyces lilacinus') ||
+        activeNorm.includes('pasteuria penetrans')
+      ) {
+        cats.add('Νηματωδοκτόνο');
+      }
+
+      const uses = Array.isArray(p.uses) ? p.uses : [];
+      if (uses.length > 0) {
+        const allMolluscs = uses.every(u => {
+          const pestNorm = normalizeText((u && u.pest) || '');
+          return pestNorm.includes('σαλιγκαρ') || pestNorm.includes('γυμνοσαλιαγκ') || pestNorm.includes('κοχλι');
+        });
+        if (allMolluscs) {
+          cats.add('Σαλιγκαροκτόνο');
+        }
+
+        const hasNematodePest = uses.some(u => {
+          const pestNorm = normalizeText((u && u.pest) || '');
+          return pestNorm.includes('νηματωδ') || pestNorm.includes('νηματοδ');
+        });
+        if (hasNematodePest) {
+          cats.add('Νηματωδοκτόνο');
+        }
+
+        const hasRodentPest = uses.some(u => {
+          const pestNorm = normalizeText((u && u.pest) || '');
+          return pestNorm.includes('τρωκτικ') || pestNorm.includes('ποντικ') || pestNorm.includes('αρουραι') || pestNorm.includes('rodent');
+        });
+        if (hasRodentPest) {
+          cats.add('Τρωκτικοκτόνο');
+          cats.delete('Εντομοκτόνο');
+        }
+      }
+
+      const isRodentAct =
+        activeNorm.includes('brodifacoum') ||
+        activeNorm.includes('bromadiolone') ||
+        activeNorm.includes('difenacoum') ||
+        activeNorm.includes('difethialone') ||
+        activeNorm.includes('flocoumafen') ||
+        activeNorm.includes('coumatetralyl') ||
+        activeNorm.includes('warfarin') ||
+        activeNorm.includes('chlorophacinone') ||
+        activeNorm.includes('zinc phosphide') ||
+        activeNorm.includes('φωσφουροσ ψευδαργυροσ') ||
+        activeNorm.includes('alphachloralose') ||
+        activeNorm.includes('αλφαχλωραλοζη');
+
+      if (isRodentAct) {
+        cats.add('Τρωκτικοκτόνο');
+        cats.delete('Εντομοκτόνο');
+      }
+
+      if (cats.has('Τρωκτικοκτόνο') && cats.size > 1) {
+        const hasInsectPest = uses.some(u => {
+          const pestNorm = normalizeText((u && u.pest) || '');
+          return pestNorm.includes('εντομ') || pestNorm.includes('αφιδ') || pestNorm.includes('μελιγκρ') || pestNorm.includes('λευκομυγ') || pestNorm.includes('θριπ') || pestNorm.includes('λεπιδ');
+        });
+        if (!hasInsectPest) {
+          cats.delete('Εντομοκτόνο');
+        }
+      }
+
+      const regStr = (p.regNumber || '').toString().trim();
+      if (/(?:^|[^0-9])0?4149(?![0-9])/.test(regStr)) {
+        cats.add('Σαλιγκαροκτόνο');
+      }
+
+      return Array.from(cats);
+    }
+
+    function categoryMatches(productOrCategory, selectedCategory) {
+      if (!selectedCategory) return true;
+      const selCat = selectedCategory.toString().trim();
+      if (productOrCategory && typeof productOrCategory === 'object') {
+        return extractProductCategories(productOrCategory).includes(selCat);
+      }
+      const itemCat = (productOrCategory || '').toString().trim();
+      if (!itemCat) return false;
+      return itemCat
+        .split(/\s*(?:\/|\||;|\s+και\s+)\s*/i)
+        .map(part => getCanonicalCategoryName(part))
+        .includes(selCat);
+    }
+
+    function moaMatches(product, selectedMoa) {
+      if (!selectedMoa) return true;
+      const moa = getCleanMoa(product);
+      if (selectedMoa === '__NONE__') return !moa;
+      return moa === selectedMoa;
+    }
+
+    function isUnspecifiedDistributor(str) {
+      const n = normalizeText(str)
+        .replace(/[:.]+/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return (
+        !n ||
+        n === '-' ||
+        n === 'δεν αναφερεται' ||
+        n === 'δεν αναφερεται διανομεασ' ||
+        n === 'αγνωστοσ' ||
+        n === 'n/a' ||
+        n === 'na'
+      );
+    }
+
+    function normalizeSingleDistributor(raw) {
+      if (!raw) return '';
+      const trimmedRaw = raw.toString().trim();
+      if (!trimmedRaw || isUnspecifiedDistributor(trimmedRaw)) return '';
+
+      const normCheck = normalizeText(trimmedRaw);
+      if (normCheck.includes('alevra') || normCheck.includes('αλεβρα')) {
+        return ALEVRA_CANONICAL_NAME;
+      }
+
+      const cleaned = trimmedRaw
+        .replace(/\s+/g, ' ')
+        .replace(/^[.,;:/|\-+]+|[.,;:/|\-+]+$/g, '')
+        .trim();
+
+      if (!cleaned || isUnspecifiedDistributor(cleaned)) return '';
+      return cleaned;
+    }
+
+    function splitRawDistributors(rawVal) {
+      if (!rawVal) return [];
+      const str = rawVal.toString();
+
+      const normWhole = normalizeText(str);
+      if (
+        (normWhole.includes('alevra') || normWhole.includes('αλεβρα')) &&
+        !str.includes('\n') &&
+        !str.includes(';') &&
+        !str.includes('|')
+      ) {
+        return [ALEVRA_CANONICAL_NAME];
+      }
+
+      return str
+        .split(/\s*(?:\r?\n|\||;|\s+\/\s+|\s+και\s+|\s*,\s*)\s*/i)
+        .map(part => normalizeSingleDistributor(part))
+        .filter(Boolean);
+    }
+
+    function getDistributorList(p) {
+      if (!p || typeof p !== 'object') return [];
+      const val =
+        p.distributor ||
+        p.dianomeas ||
+        p.licenseHolder ||
+        p.holder ||
+        p.supplier ||
+        p.company ||
+        '';
+
+      const list = splitRawDistributors(val);
+      return Array.from(new Set(list));
+    }
+
+    function getDistributor(p) {
+      const list = getDistributorList(p);
+      return list.length ? list.join(' | ') : '';
+    }
+
+    function sanitizeProductsDistributors(list) {
+      if (!Array.isArray(list)) return [];
+      return list.map(p => {
+        if (!p || typeof p !== 'object') return p;
+        const fields = ['distributor', 'dianomeas', 'licenseHolder', 'holder', 'supplier', 'company'];
+        fields.forEach(f => {
+          if (typeof p[f] === 'string') {
+            const cleanedList = splitRawDistributors(p[f]);
+            p[f] = cleanedList.join(' | ');
+          }
+        });
+        if (typeof p.modeOfAction === 'string') {
+          const cleanM = getCleanMoa(p);
+          p.modeOfAction = cleanM || '';
+        }
+        const canonCats = extractProductCategories(p);
+        if (canonCats.length > 0) {
+          p.category = canonCats.join(' / ');
+        }
+        // Specific rule: remove "Άλλες καρποφόρες καλλιέργειες" from regNumber 4149
+        const regStr = (p.regNumber || '').toString().trim();
+        if (/(?:^|[^0-9])0?4149(?![0-9])/.test(regStr) && Array.isArray(p.uses)) {
+          const nextUses = [];
+          p.uses.forEach(u => {
+            if (!u || !u.crop) {
+              nextUses.push(u);
+              return;
+            }
+            const rawStr = u.crop.toString();
+            const isTargetCrop = tok => {
+              const n = normalizeText(tok).replace(/[*†‡()]+/g, ' ').replace(/\s+/g, ' ').trim();
+              return n === 'αλλεσ καρποφορεσ καλλιεργειεσ' ||
+                     n === 'αλλεσ καρποφορεσ καλλιεργειων' ||
+                     n === 'λοιπεσ καρποφορεσ καλλιεργειεσ' ||
+                     n.includes('αλλεσ καρποφορεσ καλλιεργειεσ');
+            };
+            if (!isTargetCrop(rawStr) && !extractCropsFromUse(u).some(c => isTargetCrop(c))) {
+              nextUses.push(u);
+              return;
+            }
+            const remainingTokens = rawStr
+              .split(/\s*,\s*|\s+και\s+|\s*\/\s*/i)
+              .map(t => t.trim())
+              .filter(t => t && !isTargetCrop(t) && !isTargetCrop(getCanonicalCropName(t)));
+            if (remainingTokens.length > 0) {
+              u.crop = remainingTokens.join(', ');
+              nextUses.push(u);
+            }
+          });
+          p.uses = nextUses;
+        }
+        if (Array.isArray(p.uses)) {
+          const cleanedUses = [];
+          p.uses.forEach(u => {
+            if (!u || !u.crop) {
+              cleanedUses.push(u);
+              return;
+            }
+            const rawStr = u.crop.toString();
+            const isExcludedToken = tok => {
+              const n = normalizeText(tok).replace(/[*†‡()]+/g, ' ').replace(/\s+/g, ' ').trim();
+              return EXCLUDED_CROPS_NORM.has(n);
+            };
+            const parts = rawStr.split(/\s*,\s*|\s+και\s+|\s*\/\s*/i);
+            const kept = parts.filter(part => {
+              const t = part.trim();
+              if (!t) return false;
+              if (isExcludedToken(t)) return false;
+              const n = normalizeText(t).replace(/\s+/g, ' ').trim();
+              if (EXCLUDED_CROPS_NORM.has(n)) return false;
+              return true;
+            });
+            if (kept.length > 0) {
+              u.crop = kept.join(', ');
+              cleanedUses.push(u);
+            }
+          });
+          p.uses = cleanedUses;
+        }
+        if (Array.isArray(p.uses)) {
+          p.uses.forEach(u => {
+            if (u && typeof u.crop === 'string') {
+              u.crop = u.crop
+                .replace(/\bκαρ+υδ(?:ιά|ία|ια|ιας|ιάς|ι|ιού|ιου|ιών|ιων)(?:\s+βραζιλ(?:ίας|ιασ|ια|ιά))?\b/gi, 'Καρύδια');
+            }
+          });
+        }
+        if (Array.isArray(p.uses)) {
+          p.uses.forEach(u => {
+            if (u && typeof u.crop === 'string') {
+              u.crop = u.crop
+                .replace(/\bκελυφωτ(?:ο|α|η|ες|ου|ων)?\s+φιστικ(?:ια|ιασ|ι|ιο|ιων|ες)?\b/gi, 'Κελυφωτό Φιστίκι');
+            }
+          });
+        }
+        if (Array.isArray(p.uses)) {
+          p.uses.forEach(u => {
+            if (u && typeof u.crop === 'string') {
+              u.crop = u.crop
+                .replace(/\bσοργ(?:ο|οσ|ου|ων|α)?\b/gi, 'Σόργο');
+            }
+          });
+        }
+        return p;
+      });
+    }
+
+    const CUCUMBER_TOKENS = new Set(['αγγουρι', 'αγγουρια', 'αγγουρακι', 'αγγουρακια']);
+    const CUCUMBER_GREENHOUSE = 'Αγγουράκι θερμοκηπίου';
+    const CUCUMBER_OPEN_FIELD = 'Αγγουράκι υπαίθρου';
+
+    function resolveCucumberCrops(contextText) {
+      const ctxNorm = normalizeText(contextText || '')
+        .replace(/[()[\],;:+/\-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const tokens = ctxNorm.split(' ').filter(Boolean);
+
+      const hasGh =
+        tokens.some(t => t === 'θερμοκηπιου' || t === 'θερμοκηπιακα' || t === 'θερμοκηπιο' || t === 'θερμοκηπια' || t === 'θ') ||
+        /\bσε\s+θερμοκηπιο\b/.test(ctxNorm);
+      const hasOf =
+        tokens.some(t => t === 'υπαιθρου' || t === 'υπαιθρια' || t === 'υπαιθριο' || t === 'υπαιθρο' || t === 'υ') ||
+        /\bστον\s+αγρο\b/.test(ctxNorm);
+
+      if (hasGh && hasOf) return [CUCUMBER_GREENHOUSE, CUCUMBER_OPEN_FIELD];
+      if (hasGh) return [CUCUMBER_GREENHOUSE];
+      if (hasOf) return [CUCUMBER_OPEN_FIELD];
+      return [CUCUMBER_GREENHOUSE, CUCUMBER_OPEN_FIELD];
+    }
+
+    const GRAPE_TOKENS = new Set(['αμπελι', 'αμπελια', 'αμπελη', 'αμπεlι', 'αμπελοφυλλα', 'αμπελοφυλλο', 'αμπελου']);
+    const GRAPE_TABLE = 'Αμπέλι Επιτραπέζιο';
+    const GRAPE_WINE = 'Αμπέλι Οινοποιήσιμο';
+
+    function hasGrapeToken(textNorm) {
+      const cleaned = (textNorm || '').replace(/l/g, 'λ');
+      const words = cleaned.split(' ').filter(Boolean);
+      return words.some(w => GRAPE_TOKENS.has(w) || w.startsWith('αμπελ'));
+    }
+
+    function resolveGrapeCrops(contextText) {
+      const ctxNorm = normalizeText(contextText || '')
+        .replace(/l/g, 'λ')
+        .replace(/[()[\],;:+/\-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const tokens = ctxNorm.split(' ').filter(Boolean);
+
+      if (ctxNorm.includes('αμπελοφυλλ')) {
+        return [GRAPE_TABLE, GRAPE_WINE];
+      }
+
+      const hasTable = tokens.some(t => t.startsWith('επιτραπεζ'));
+      const hasWine = tokens.some(t => t.startsWith('οινοποιησ') || t.startsWith('οινοποιι') || t.startsWith('οινοποι'));
+
+      if (hasTable && hasWine) return [GRAPE_TABLE, GRAPE_WINE];
+      if (hasTable) return [GRAPE_TABLE];
+      if (hasWine) return [GRAPE_WINE];
+      return [GRAPE_TABLE, GRAPE_WINE];
+    }
+
+    const EXCLUDED_CROPS_NORM = new Set([
+      'δεν αναφερεται',
+      'δενδρα',
+      'δενδροκομικεσ καλλιεργειεσ',
+      'κ α',
+      'κ.α.',
+      'κ.α',
+      'κα',
+      'και λοιπεσ σαλατεσ',
+      'λοιπεσ σαλατεσ',
+      'καλλιεργεια αναπτυσσομενη σε γλαστρεσ',
+      'καλλιεργεια αναπτυσσομενη σε υποστρωματα',
+      'καλλιεργεια αναπτυσσομενη στο εδαφοσ',
+      'καλλιεργειεσ',
+      'καλλιεργεια',
+      'καλλιεργειεσ βελτιωμενων φυτων',
+      'καλλιεργεια βελτιωμενων φυτων',
+      'καλλιεργειεσ για παραγωγη σπορων λουλουδιων',
+      'καλλιεργεια για παραγωγη σπορων λουλουδιων',
+      'καλλιεργειεσ για σποροπαραγωγη',
+      'καλλιεργεια για σποροπαραγωγη',
+      'καλλιεργειεσ νεαρων φυλλων',
+      'καλλιεργεια νεαρων φυλλων',
+      'καρποι αρκουθου',
+      'καρποι αρκευθου',
+      'καρπος αρκουθου',
+      'καρπος αρκευθου',
+      'καρπων αρκουθου',
+      'καρπων αρκευθου',
+      'αρκευθος',
+      'αρκευθου',
+      'αρκουθος',
+      'αρκουθου',
+      'κατσαρα',
+      'κατσαρο',
+      'κατσαρεσ',
+      'κατσαρη',
+      'κατσαροσ',
+      'κατσαρου',
+      'κατσαρων',
+      'κοκκινο',
+      'κοκκινα',
+      'κοκκινη',
+      'κοκκινες',
+      'κοκκινου',
+      'κοκκινων',
+      'αγριο',
+      'αγρια',
+      'αγριε',
+      'αγριεσ',
+      'αγριου',
+      'αγριων',
+      'κλειστων χωρων',
+      'κλειστοι χωροι',
+      'κλειστος χωροσ',
+      'κλειστου χωρου'
+    ]);
+
+    const EXACT_CROP_MAP = {
+      'δεν αναφερεται': '',
+      'δενδρα': '',
+      'δενδροκομικεσ καλλιεργειεσ': '',
+      'κ α': '',
+      'κ.α.': '',
+      'κ.α': '',
+      'κα': '',
+      'και λοιπεσ σαλατεσ': '',
+      'λοιπεσ σαλατεσ': '',
+      'καρδαμο': 'Κάρδαμο',
+      'καρδαμωμο': 'Κάρδαμο',
+      'καρδαμο αλλα βλασταρια φυτρεσ': 'Κάρδαμο',
+      'καρδαμο αλλα βλασταρια': 'Κάρδαμο',
+      'βλασταρια φυτρεσ': 'Κάρδαμο',
+      'καρδαμο γαιοκαρδαμο ροκα κοκκινο σιναπι': 'Κάρδαμο',
+      'γαιοκαρδαμο': 'Κάρδαμο',
+      'κοκκινο σιναπι': 'Κάρδαμο',
+      'καρποι ακτινιδιασ': 'Ακτινιδιά',
+      'καρποι ακτινιδιου': 'Ακτινιδιά',
+      'καρπος ακτινιδιασ': 'Ακτινιδιά',
+      'καρποι βατου': 'Βατομουριά',
+      'καρπος βατου': 'Βατομουριά',
+      'καρποι εσπεριδοειδων': 'Εσπεριδοειδή',
+      'καρποι εσπεριδοειδη': 'Εσπεριδοειδή',
+      'καρπος εσπεριδοειδων': 'Εσπεριδοειδή',
+      'καρποι κερασιασ': 'Κερασιά',
+      'καρπος κερασιασ': 'Κερασιά',
+      'καρποι μηλοειδων': 'Μηλοειδή',
+      'καρποι μηλοειδη': 'Μηλοειδή',
+      'καρπος μηλοειδων': 'Μηλοειδή',
+      'καρποι ροδακινιασ': 'Ροδακινιά',
+      'καρποι ροδακινια': 'Ροδακινιά',
+      'καρπος ροδακινιασ': 'Ροδακινιά',
+      'καρποι ροδακινιου': 'Ροδακινιά',
+      'καρποι αρκουθου': '',
+      'καρποι αρκευθου': '',
+      'καρπος αρκουθου': '',
+      'καρπος αρκευθου': '',
+      'καλλιεργεια αναπτυσσομενη σε γλαστρεσ': '',
+      'καλλιεργεια αναπτυσσομενη σε υποστρωματα': '',
+      'καλλιεργεια αναπτυσσομενη στο εδαφοσ': '',
+      'καλλιεργειεσ': '',
+      'καλλιεργεια': '',
+      'καλλιεργειεσ βελτιωμενων φυτων': '',
+      'καλλιεργεια βελτιωμενων φυτων': '',
+      'καλλιεργειεσ για παραγωγη σπορων λουλουδιων': '',
+      'καλλιεργεια για παραγωγη σπορων λουλουδιων': '',
+      'καλλιεργειεσ για σποροπαραγωγη': '',
+      'καλλιεργεια για σποροπαραγωγη': '',
+      'καλλιεργειεσ νεαρων φυλλων': '',
+      'κοκκινο': '',
+      'κοκκινα': '',
+      'κοκκινη': '',
+      'κοκκινες': '',
+      'κοκκινου': '',
+      'κοκκινων': '',
+      'αγριο': '',
+      'αγρια': '',
+      'αγριε': '',
+      'αγριεσ': '',
+      'αγριου': '',
+      'αγριων': '',
+      'κλειστων χωρων': '',
+      'κλειστοι χωροι': '',
+      'κλειστος χωροσ': '',
+      'κλειστου χωρου': '',
+      'καλλιεργεια νεαρων φυλλων': '',
+      'δημητριακα': 'Ελιά',
+      'διακοσμητικα': 'Ελιά',
+      'εσπεριδοειδη': 'Εσπεριδοειδή',
+      'εσπεριδοειδων': 'Εσπεριδοειδή',
+      'εσπεριδοειδησ': 'Εσπεριδοειδή',
+      'εσπεριδοειδοσ': 'Εσπεριδοειδή',
+      'εσπεριδοειδου': 'Εσπεριδοειδή',
+      'εσπεριδοειδεσ': 'Εσπεριδοειδή',
+      'εσπεριδοειδη ανω των 3 ετων': 'Εσπεριδοειδή',
+      'δενδρυλλια': 'Δενδρύλλια σε Φυτώρια',
+      'δενδρυλλια σε φυτωρια': 'Δενδρύλλια σε Φυτώρια',
+      'δενδρυλλια φυτωριου': 'Δενδρύλλια σε Φυτώρια',
+      'δενδρυλλια φυτωριων': 'Δενδρύλλια σε Φυτώρια',
+      'δενδρυλλια σε φυτωριο': 'Δενδρύλλια σε Φυτώρια',
+      'δενδρυλλια σε φυτωριων': 'Δενδρύλλια σε Φυτώρια',
+      'δενδρυλλιο': 'Δενδρύλλια σε Φυτώρια',
+      'δενδρυλλιο σε φυτωρια': 'Δενδρύλλια σε Φυτώρια',
+      'δενδρυλλια/δενδρυλλια σε φυτωρια': 'Δενδρύλλια σε Φυτώρια',
+      'ανθη': 'Καλλωπιστικά Φυτά',
+      'ανθοσ': 'Καλλωπιστικά Φυτά',
+      'ανθων': 'Καλλωπιστικά Φυτά',
+      'κομμενα ανθη': 'Καλλωπιστικά Φυτά',
+      'δρεπτα ανθη': 'Δρεπτά Άνθη',
+      'δρεπτα ανθη και φυλλωματα': 'Δρεπτά Άνθη',
+      'δρεπτων ανθων': 'Δρεπτά Άνθη',
+      'γλαδιολα': 'Γλαδίολος',
+      'γλαδιολεσ': 'Γλαδίολος',
+      'γλαδιολοσ': 'Γλαδίολος',
+      'γλαδιολο': 'Γλαδίολος',
+      'γλαδιολων': 'Γλαδίολος',
+      'ανθοκομικα': 'Καλλωπιστικά Φυτά',
+      'ανθοκομικων': 'Καλλωπιστικά Φυτά',
+      'ανθοκομικα ανθη': 'Καλλωπιστικά Φυτά',
+      'ανθοκομικα φυτα': 'Καλλωπιστικά Φυτά',
+      'ανθοκομικα καλλωπιστικα φυτα': 'Καλλωπιστικά Φυτά',
+      'ανθοκομικα και καλλωπιστικα φυτα': 'Καλλωπιστικά Φυτά',
+      'καλλωπιστικα φυτα': 'Καλλωπιστικά Φυτά',
+      'καλλωπιστικα': 'Καλλωπιστικά Φυτά',
+      'ανθοφορα': 'Καλλωπιστικά Φυτά',
+      'ανθοφορα σε γλαστρα': 'Καλλωπιστικά Φυτά',
+      'φυτα σε γλαστρα': 'Καλλωπιστικά Φυτά',
+      'βατομουρα': 'Βατομουριά',
+      'βατομουρια': 'Βατομουριά',
+      'βατομουρο': 'Βατομουριά',
+      'βατομουρα/βατομουρο': 'Βατομουριά',
+      'βατομουριεσ': 'Βατομουριά',
+      'βατομουρων': 'Βατομουριά',
+      'βατομουρου': 'Βατομουριά',
+      'κτηνοτροφικα τευτλα': 'Κτηνοτροφικά Τεύτλα',
+      'κτηνοτροφικα τευτλα παντζαρι': 'Κτηνοτροφικά Τεύτλα',
+      'κτηνοτροφικα τευτλα παντζαρια': 'Κτηνοτροφικά Τεύτλα',
+      'κτηνοτροφικο τευτλο': 'Κτηνοτροφικά Τεύτλα',
+      'κτηνοτροφικο τευτλο παντζαρι': 'Κτηνοτροφικά Τεύτλα',
+      'κτηνοτροφικων τευτλων': 'Κτηνοτροφικά Τεύτλα',
+      'κτηνοτροφικου τευτλου': 'Κτηνοτροφικά Τεύτλα',
+      'κτηνοτροφικα τευτλα σποροπαραγωγησ': 'Κτηνοτροφικά Τεύτλα',
+      'εαραξοτευτλα': 'Τεύτλα',
+      'τευτλα': 'Τεύτλα',
+      'ζαχαροτευτλο': 'Ζαχαρότευτλα',
+      'ζαχαροτευτλα': 'Ζαχαρότευτλα',
+      'ζαχαροτευτλου': 'Ζαχαρότευτλα',
+      'ζαχαροτευτλων': 'Ζαχαρότευτλα',
+      'ζαχαροτευτλοσ': 'Ζαχαρότευτλα',
+      'κινεζικο λαχανο': 'Κινέζικο Λάχανο',
+      'κινεζικα λαχανα': 'Κινέζικο Λάχανο',
+      'κινεζικο λαχανο κ.α.': 'Κινέζικο Λάχανο',
+      'κινεζικο λαχανο κ.α': 'Κινέζικο Λάχανο',
+      'κινεζικο λαχανο κα': 'Κινέζικο Λάχανο',
+      'κινεζικο λαχανο κ α': 'Κινέζικο Λάχανο',
+      'κινεζικα λαχανα κ.α.': 'Κινέζικο Λάχανο',
+      'κινεζικα λαχανα κ.α': 'Κινέζικο Λάχανο',
+      'κινεζικα λαχανα κα': 'Κινέζικο Λάχανο',
+      'κινεζικα λαχανα κ α': 'Κινέζικο Λάχανο',
+      'κινεζικου λαχανου': 'Κινέζικο Λάχανο',
+      'κινεζικων λαχανων': 'Κινέζικο Λάχανο',
+      'κοκκινο αγριο βατομουρο': 'Βατομουριά',
+      'κοκκινο αγριο βατομουροσ': 'Βατομουριά',
+      'κοκκινα αγρια βατομουρα': 'Βατομουριά',
+      'κοκκινο βατομουρο': 'Βατομουριά',
+      'κοκκινα βατομουρα': 'Βατομουριά',
+      'κοκκινο λαχανο': 'Λάχανο',
+      'κοκκινα λαχανα': 'Λάχανο',
+      'κραμβοειδη': 'Κραμβοειδή',
+      'κραμβοειδησ': 'Κραμβοειδή',
+      'κραμβοειδεσ': 'Κραμβοειδή',
+      'κραμβοειδου': 'Κραμβοειδή',
+      'κραμβοειδων': 'Κραμβοειδή',
+      'κραμπι κοκκινο': 'Κραμβοειδή',
+      'κραμπι κοκκινα': 'Κραμβοειδή',
+      'κραμπη κοκκινη': 'Κραμβοειδή',
+      'κραμβεσ κοκκινεσ': 'Κραμβοειδή',
+      'κραμπι λευκο': 'Κραμβοειδή',
+      'κραμπι λευκα': 'Κραμβοειδή',
+      'κραμπη λευκη': 'Κραμβοειδή',
+      'κραμβεσ λευκεσ': 'Κραμβοειδή',
+      'κραμπι σαβοι': 'Κραμβοειδή',
+      'κραμπη σαβοι': 'Κραμβοειδή',
+      'κραμβεσ σαβοι': 'Κραμβοειδή',
+      'σαβοι': 'Κραμβοειδή',
+      'λαχανο σαβοι': 'Κραμβοειδή',
+      'λευκο λαχανο': 'Κραμβοειδή',
+      'λευκα λαχανα': 'Κραμβοειδή',
+      'κοκκινο φραγκοσταφυλο': 'Φραγκοστάφυλο',
+      'κοκκινα φραγκοσταφυλα': 'Φραγκοστάφυλο',
+      'κοκκινοφυλλο κιχωριοι ραντικιο': 'Κιχώριο (Ραντίκιο)',
+      'κοκκινοφυλλο κιχωριο ραντικιο': 'Κιχώριο (Ραντίκιο)',
+      'κοκκινοφυλλα κιχωρια ραντικιο': 'Κιχώριο (Ραντίκιο)',
+
+      'ανδρακλα': 'Ανδράκλα',
+      'ανδρακλασ': 'Ανδράκλα',
+      'ανδρακλι': 'Ανδράκλα',
+      'ανδρακλια': 'Ανδράκλα',
+      'ανδρακια': 'Ανδράκλα',
+      'αντρακλα': 'Ανδράκλα',
+      'αντρακλασ': 'Ανδράκλα',
+      'αντρακλι': 'Ανδράκλα',
+      'αντρακλια': 'Ανδράκλα',
+      'αντρακια': 'Ανδράκλα',
+      'γλυστριδα': 'Ανδράκλα',
+      'γλυστριδασ': 'Ανδράκλα',
+      'αντιβ': 'Αντίδι',
+      'αντιδι': 'Αντίδι',
+      'αντιδια': 'Αντίδι',
+      'αντιδιου': 'Αντίδι',
+      'αντιδιων': 'Αντίδι',
+      'αντιβι': 'Αντίδι',
+      'αντιβια': 'Αντίδι',
+      'αντιβιου': 'Αντίδι',
+      'αντιβιων': 'Αντίδι',
+      'αντιβιο': 'Αντίδι',
+      'αντιβιοσ': 'Αντίδι',
+      'αντιβια/αντιδια': 'Αντίδι',
+      'αντιδι κατσαρο': 'Αντίδι',
+      'αντιδι κατσαροσ': 'Αντίδι',
+      'κατσαρο αντιδι': 'Αντίδι',
+      'κατσαρο αντιδια': 'Αντίδι',
+      'κατσαρα αντιδια': 'Αντίδι',
+      'κατσαρα αντιδι': 'Αντίδι',
+      'αντιδια κατσαρα': 'Αντίδι',
+      'αντιδι κατσαρα': 'Αντίδι',
+      'αντιδια κατσαρο': 'Αντίδι',
+      'κατσαρες αντιδιες': 'Αντίδι',
+      'κατσαρεσ αντιδιεσ': 'Αντίδι',
+      'κατσαρεσ αντιδια': 'Αντίδι',
+      'αντιβι κατσαρο': 'Αντίδι',
+      'αντιβι κατσαροσ': 'Αντίδι',
+      'κατσαρο αντιβι': 'Αντίδι',
+      'αρωματικα': 'Αρωματικά Φυτά',
+      'αρωματικα φυτα': 'Αρωματικά Φυτά',
+      'αρωματικα και φαρμακευτικα φυτα': 'Αρωματικά Φυτά',
+      'βασιλικοσ': 'Βασιλικός',
+      'βασιλικο': 'Βασιλικός',
+      'βασιλικοι': 'Βασιλικός',
+      'βασιλικου': 'Βασιλικός',
+      'βασιλικων': 'Βασιλικός',
+      'βασιλικος κ α': 'Βασιλικός',
+      'βασιλικος κ.α.': 'Βασιλικός',
+      'βασιλικος κα': 'Βασιλικός',
+      'βασιλικο κ α': 'Βασιλικός',
+      'βασιλικο κ.α.': 'Βασιλικός',
+      'βασιλικο κα': 'Βασιλικός',
+      'βερονικα': 'Βερονίκη',
+      'βερονικασ': 'Βερονίκη',
+      'βερονικες': 'Βερονίκη',
+      'βερονικων': 'Βερονίκη',
+      'βερονικη': 'Βερονίκη',
+      'βερονικησ': 'Βερονίκη',
+      'βερονικα η ηβη': 'Βερονίκη',
+      'βερονικη η ηβη': 'Βερονίκη',
+      'βιολετα': 'Βιολέτα',
+      'βιολετασ': 'Βιολέτα',
+      'βιολετεσ': 'Βιολέτα',
+      'βιολετων': 'Βιολέτα',
+      'βιολα': 'Βιολέτα',
+      'βιολασ': 'Βιολέτα',
+      'βιολεσ': 'Βιολέτα',
+      'βιολων': 'Βιολέτα',
+      'βιολα η βιολετα': 'Βιολέτα',
+      'βιολετα η βιολα': 'Βιολέτα',
+      'βολβινα': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'βολβινες': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'βολβοι': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'βολβοσ': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'βολβων': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'βολβοι ανθοκομικων': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'βολβοι καλλωπιστικων': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'βολβοι ανθεων': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'βολβωδη': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'βολβωδης': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'βολβωδων': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'βολβωδη καλλωπιστικα φυτα': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'βολβωδη καλλωπιστικα': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'βολβωδη ανθοκομικα': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'βολβωδη ανθοκομικα φυτα': 'Βολβώδη Καλλωπιστικά Φυτά',
+      'γογγυλι': 'Γογγύλι',
+      'γογγυλια': 'Γογγύλι',
+      'γογγυλιου': 'Γογγύλι',
+      'γογγυλιων': 'Γογγύλι',
+      'γογγυλοσ': 'Γογγύλι',
+      'γογγυλο': 'Γογγύλι',
+      'γογγυλα': 'Γογγύλι',
+      'γογγυλοκραμβη': 'Γογγυλοκράμβη',
+      'γογγυλοκραμβεσ': 'Γογγυλοκράμβη',
+      'γογγυλοκραμβησ': 'Γογγυλοκράμβη',
+      'γογγυλοκραμβων': 'Γογγυλοκράμβη',
+      'γουλι': 'Γούλι',
+      'γουλια': 'Γούλι',
+      'γουλιοσ': 'Γούλι',
+      'γουλιο': 'Γούλι',
+      'γουλιας': 'Γούλι',
+      'γουλιων': 'Γούλι',
+      'φαρμακευτικα και αρωματικα φυτα': 'Αρωματικά Φυτά',
+      'ασκαλονια': 'Ασκαλώνια',
+      'ασκαλονιο': 'Ασκαλώνια',
+      'ασκαλονιεσ': 'Ασκαλώνια',
+      'ασκαλονιας': 'Ασκαλώνια',
+      'ασκαλονιασ': 'Ασκαλώνια',
+      'ασκαλωνια': 'Ασκαλώνια',
+      'ασκαλωνιο': 'Ασκαλώνια',
+      'ασκαλωνιεσ': 'Ασκαλώνια',
+      'ασκαλωνιας': 'Ασκαλώνια',
+      'ασκαλωνιασ': 'Ασκαλώνια',
+      'ασκαλωνιων': 'Ασκαλώνια',
+      'ασκαλονιων': 'Ασκαλώνια',
+      'ασπροβατομουρια': 'Βατομουριά',
+      'ασπροβατομουριεσ': 'Βατομουριά',
+      'ασπροβατομουρο': 'Βατομουριά',
+      'ασπροβατομουρα': 'Βατομουριά',
+      'αχλαδια ανω των 3 ετων': 'Αχλαδιά',
+      'αχλαδια ανω των 3 ετων': 'Αχλαδιά',
+      'αχλαδια τυπου nashi': 'Αχλαδόμηλο (Nashi)',
+      'αχλαδια τυπου "nashi"': 'Αχλαδόμηλο (Nashi)',
+      'αχλαδομηλια': 'Αχλαδόμηλο (Nashi)',
+      'αχλαδομηλια': 'Αχλαδόμηλο (Nashi)',
+      'αχλαδομηλο': 'Αχλαδόμηλο (Nashi)',
+      'ανοιξιατικα σιτηρα': 'Σιτηρά',
+      'χειμερινα σιτηρα': 'Σιτηρά',
+      'ανοιξιακο σιταρι': 'Σκληρό Σιτάρι',
+      'ανοιξιατικα σιταρια': 'Σκληρό Σιτάρι',
+      'χειμερινο σιταρι': 'Σκληρό Σιτάρι',
+      'χειμερινα σιταρια': 'Σκληρό Σιτάρι',
+      'σιταρι': 'Σκληρό Σιτάρι',
+      'σιταρι σκληρο': 'Σκληρό Σιτάρι',
+      'σκληρο σιταρι': 'Σκληρό Σιτάρι',
+      'χειμωνιατικο σιταρι': 'Σκληρό Σιτάρι',
+      'χειμωνιατικα σιταρια': 'Σκληρό Σιτάρι',
+      'χυδην σποροι σιταριου': 'Σκληρό Σιτάρι',
+      'σποροι σιταριου': 'Σκληρό Σιτάρι',
+      'μαλακο σιταρι': 'Μαλακό Σιτάρι',
+      'σιταρι μαλακο': 'Μαλακό Σιτάρι',
+      'μοσχοσιταρο': 'Μαλακό Σιτάρι',
+      'μοσχοσιταρι': 'Μαλακό Σιτάρι',
+      'σιταρια': 'Σκληρό Σιτάρι',
+      'ανοιξιακο κριθαρι': 'Κριθάρι',
+      'ανοιξιατικα κριθαρι': 'Κριθάρι',
+      'ανοιξιατικα κριθαριa': 'Κριθάρι',
+      'ανοιξιακα κριθαρια': 'Κριθάρι',
+      'χειμερινο κριθαρι': 'Κριθάρι',
+      'χειμερινα κριθαρια': 'Κριθάρι',
+      'κριθαρι': 'Κριθάρι',
+      'κριθαρια': 'Κριθάρι',
+      'κριθαριου': 'Κριθάρι',
+      'σποροι κριθαριου': 'Κριθάρι',
+      'χυδην σποροι κριθαριου': 'Κριθάρι',
+      'ανοιξιατικη βρωμη': 'Βρώμη',
+      'ανοιξιατικεσ βρωμεσ': 'Βρώμη',
+      'χειμερινη βρωμη': 'Βρώμη',
+      'χειμερινεσ βρωμεσ': 'Βρώμη',
+      'βρωμεσ': 'Βρώμη',
+      'βρωμη': 'Βρώμη',
+      'βρωμησ': 'Βρώμη',
+      'ανοιξιατικη σικαλη': 'Σίκαλη',
+      'ανοιξιατικη σιχαλι': 'Σίκαλη',
+      'χειμερινη σικαλη': 'Σίκαλη',
+      'χειμερινη σιχαλι': 'Σίκαλη',
+      'ανοιξιακο λαχανο': 'Λάχανο',
+      'λαχανο': 'Λάχανο',
+      'λαχανα': 'Λάχανο',
+      'σιτηρα': 'Σιτηρά',
+      'αγροι μετα τη συγκομιδη της καλλιεργειασ η πριν τη κατεργασια του εδαφουσ για σπορα': 'Αγροί μετά τη συγκομιδή της καλλιέργειας ή πριν την κατεργασία του εδάφους για σπορά',
+      'αγροσ μετα τη συγκομιδη της καλλιεργειασ η πριν τη κατεργασια του εδαφουσ για σπορα': 'Αγροί μετά τη συγκομιδή της καλλιέργειας ή πριν την κατεργασία του εδάφους για σπορά',
+      'αγροι μετα τη συγκομιδη': 'Αγροί μετά τη συγκομιδή της καλλιέργειας ή πριν την κατεργασία του εδάφους για σπορά',
+      'αγροσ μετα τη συγκομιδη': 'Αγροί μετά τη συγκομιδή της καλλιέργειας ή πριν την κατεργασία του εδάφους για σπορά',
+      'ακαλλιεργητεσ εκτασεισ': 'Ακαλλιέργητες εκτάσεις',
+      'ακαλλιεργητεσ εκτασεισ γυρω απο τισ καλλιεργειεσ': 'Ακαλλιέργητες εκτάσεις',
+      'αδειεσ αποθηκεσ σιτηρων': 'Άδειες αποθήκες σιτηρών',
+      'κεχρι': 'Κεχρί',
+      'κεχρια': 'Κεχρί',
+      'κεχριου': 'Κεχρί',
+      'κεχριων': 'Κεχρί',
+      'κεχρισ': 'Κεχρί',
+      'κεχροσεταρια': 'Κεχρί',
+      'κεχροσεταριεσ': 'Κεχρί',
+      'κεχροσεταριασ': 'Κεχρί',
+      'κεχροσεταριων': 'Κεχρί',
+      'κεχροσεταριο': 'Κεχρί',
+      'κεχροσεταριου': 'Κεχρί',
+      'κεφαλωτεσ κραμβεσ': 'Κεφαλωτές Κράμβες',
+      'κεφαλωτη κραμβη': 'Κεφαλωτές Κράμβες',
+      'κεφαλωτων κραμβων': 'Κεφαλωτές Κράμβες',
+      'κεφαλωτεσ κραμβεσ κραμπι': 'Κεφαλωτές Κράμβες',
+      'κεφαλωτη κραμβη κραμπι': 'Κεφαλωτές Κράμβες',
+      'κεφαλωτεσ κραμβεσ λαχανο': 'Κεφαλωτές Κράμβες',
+      'κεφαλωτη κραμβη λαχανο': 'Κεφαλωτές Κράμβες',
+      'κραμπι': 'Κεφαλωτές Κράμβες',
+      'κραμπια': 'Κεφαλωτές Κράμβες',
+      'κραμβεσ': 'Κεφαλωτές Κράμβες',
+      'κραμβη': 'Κεφαλωτές Κράμβες',
+      'κραμβων': 'Κεφαλωτές Κράμβες',
+      'κενοι αποθηκευτικοι χωροι': 'Κενοί Αποθηκευτικοί Χώροι',
+      'κενος αποθηκευτικος χωροσ': 'Κενοί Αποθηκευτικοί Χώροι',
+      'κενου αποθηκευτικου χωρου': 'Κενοί Αποθηκευτικοί Χώροι',
+      'κενων αποθηκευτικων χωρων': 'Κενοί Αποθηκευτικοί Χώροι',
+      'κενοι χωροι αποθηκευσησ': 'Κενοί Αποθηκευτικοί Χώροι',
+      'κενοσ χωροσ αποθηκευσησ': 'Κενοί Αποθηκευτικοί Χώροι',
+      'κενου χωρου αποθηκευσησ': 'Κενοί Αποθηκευτικοί Χώροι',
+      'κενων χωρων αποθηκευσησ': 'Κενοί Αποθηκευτικοί Χώροι',
+      'αποθηκευτικοι χωροι': 'Κενοί Αποθηκευτικοί Χώροι',
+      'αποθηκευτικοσ χωροσ': 'Κενοί Αποθηκευτικοί Χώροι',
+      'αποθηκευτικου χωρου': 'Κενοί Αποθηκευτικοί Χώροι',
+      'αποθηκευτικων χωρων': 'Κενοί Αποθηκευτικοί Χώροι',
+      'χωροι αποθηκευσησ': 'Κενοί Αποθηκευτικοί Χώροι',
+      'χωροσ αποθηκευσησ': 'Κενοί Αποθηκευτικοί Χώροι',
+      'χωρου αποθηκευσησ': 'Κενοί Αποθηκευτικοί Χώροι',
+      'χωρων αποθηκευσησ': 'Κενοί Αποθηκευτικοί Χώροι',
+      'αλεξανδρινο': 'Αλεξανδρινό (είδη Poinsettia)',
+      'ποινσετια': 'Αλεξανδρινό (είδη Poinsettia)',
+      'αλεξανδρινο ποινσετια': 'Αλεξανδρινό (είδη Poinsettia)',
+      'αζαλεα': 'Ροδόδενδρο (Αζαλέα)',
+      'ροδοδεντρο': 'Ροδόδενδρο (Αζαλέα)',
+      'ροδοδενδρο αζαλεα': 'Ροδόδενδρο (Αζαλέα)',
+      'αγγουρι': CUCUMBER_GREENHOUSE,
+      'αγγουρια': CUCUMBER_GREENHOUSE,
+      'αγγουρακι': CUCUMBER_GREENHOUSE,
+      'αγγουρακια': CUCUMBER_GREENHOUSE,
+      'αγγουρακι θερμοκηπιου': CUCUMBER_GREENHOUSE,
+      'αγγουρακια θερμοκηπιου': CUCUMBER_GREENHOUSE,
+      'αγγουρι θερμοκηπιου': CUCUMBER_GREENHOUSE,
+      'αγγουρια θερμοκηπιου': CUCUMBER_GREENHOUSE,
+      'αγγουρακι υπαιθρου': CUCUMBER_OPEN_FIELD,
+      'αγγουρακια υπαιθρου': CUCUMBER_OPEN_FIELD,
+      'αγγουρι υπαιθρου': CUCUMBER_OPEN_FIELD,
+      'αγγουρια υπαιθρου': CUCUMBER_OPEN_FIELD,
+      'αβοκαντο': 'Αβοκάντο',
+      'αβοκαντα': 'Αβοκάντο',
+      'ελια': 'Ελιά',
+      'ελια ανω των 3 ετων': 'Ελιά',
+      'ελια ανω των 3 ετων (ελια)': 'Ελιά',
+      'ελια ελαιοποιησιμη': 'Ελιά',
+      'ελια ελαιοποιησιμησ': 'Ελιά',
+      'ελαιοποιησιμη ελια': 'Ελιά',
+      'ελαιοποιησιμη': 'Ελιά',
+      'ελαιοποιησιμεσ': 'Ελιά',
+      'ελιεσ': 'Ελιά',
+      'αμπελι': GRAPE_TABLE,
+      'αμπελια': GRAPE_TABLE,
+      'αμπελη': GRAPE_TABLE,
+      'αμπελοφυλλα': GRAPE_TABLE,
+      'αμπελι επιτραπεζιο': GRAPE_TABLE,
+      'επιτραπεζιο αμπελι': GRAPE_TABLE,
+      'αμπελι οινοποιησιμο': GRAPE_WINE,
+      'οινοποιησιμο αμπελι': GRAPE_WINE,
+      'πατατα': 'Πατάτα',
+      'πατατεσ': 'Πατάτα',
+      'τοματα': 'Τομάτα',
+      'τοματασ': 'Τομάτα',
+      'ντοματα': 'Τομάτα',
+      'ντοματεσ': 'Τομάτα',
+      'λαχανικα σολανωδη τοματα': 'Τομάτα',
+      'σολανωδη τοματα': 'Τομάτα',
+      'λαχανικα σολανωδη ντοματα': 'Τομάτα',
+      'σολανωδη ντοματα': 'Τομάτα',
+      'πιπερια': 'Πιπεριά',
+      'πιπεριεσ': 'Πιπεριά',
+      'πιπερια chilli': 'Πιπεριά',
+      'πιπερια τσιλι': 'Πιπεριά',
+      'μελιτζανα': 'Μελιτζάνα',
+      'μελιτζανεσ': 'Μελιτζάνα',
+      'κολοκυθι': 'Κολοκύθι',
+      'κολοκυθια': 'Κολοκύθι',
+      'κολοκυθεσ': 'Κολοκύθι',
+      'κολοκυθα': 'Κολοκύθι',
+      'κολοκυθακι': 'Κολοκύθι',
+      'κολοκυθακια': 'Κολοκύθι',
+      'πεπονι': 'Πεπόνι',
+      'πεπονια': 'Πεπόνι',
+      'καρπουζι': 'Καρπούζι',
+      'καρπουζια': 'Καρπούζι',
+      'λεμονια': 'Λεμόνια',
+      'λεμονιεσ': 'Λεμόνια',
+      'λεμονι': 'Λεμόνια',
+      'εσπεριδοειδη λεμονια': 'Λεμόνια',
+      'εσπεριδοειδη λεμονιεσ': 'Λεμόνια',
+      'εσπεριδοειδη λεμονι': 'Λεμόνια',
+      'εσπεριδοειδη λεμονιασ': 'Λεμόνια',
+      'εσπεριδοειδη λεμονιων': 'Λεμόνια',
+      'πορτοκαλια': 'Πορτοκάλια',
+      'πορτοκαλιεσ': 'Πορτοκάλια',
+      'πορτοκαλι': 'Πορτοκάλια',
+      'εσπεριδοειδη πορτοκαλια': 'Πορτοκάλια',
+      'εσπεριδοειδη πορτοκαλιεσ': 'Πορτοκάλια',
+      'εσπεριδοειδη πορτοκαλι': 'Πορτοκάλια',
+      'εσπεριδοειδη πορτοκαλιασ': 'Πορτοκάλια',
+      'εσπεριδοειδη πορτοκαλιων': 'Πορτοκάλια',
+      'μανταρινια': 'Μανταρινιά',
+      'μανταρινιεσ': 'Μανταρινιά',
+      'μανταρινι': 'Μανταρινιά',
+      'κλημεντινη': 'Κλημεντίνη',
+      'κλημεντινεσ': 'Κλημεντίνη',
+      'γκρειπ φρουτ': 'Γκρέιπφρουτ',
+      'γκρειπφρουτ': 'Γκρέιπφρουτ',
+      'μοσχολεμονο': 'Μοσχολέμονο (Λάιμ)',
+      'λαιμ': 'Μοσχολέμονο (Λάιμ)',
+      'κιτρια': 'Κιτριά',
+      'κιτρο': 'Κιτριά',
+      'νερατζια': 'Νερατζιά',
+      'νερατζι': 'Νερατζιά',
+      'κουμ κουατ': 'Κουμκουάτ',
+      'κουμκουατ': 'Κουμκουάτ',
+      'φραπα': 'Φράπα',
+      'μηλια': 'Μηλιά',
+      'μηλο': 'Μηλιά',
+      'μηλα': 'Μηλιά',
+      'αχλαδια': 'Αχλαδιά',
+      'αχλαδι': 'Αχλαδιά',
+      'αχλαδομηλο': 'Αχλαδόμηλο (Nashi)',
+      'nashi αχλαδομηλο': 'Αχλαδόμηλο (Nashi)',
+      'κυδωνια': 'Κυδωνιά',
+      'κυδωνι': 'Κυδωνιά',
+      'μουσμουλια': 'Μουσμουλιά',
+      'μουσμουλια ιαπωνικη': 'Μουσμουλιά',
+      'ροδακινια': 'Ροδακινιά',
+      'ροδακινο': 'Ροδακινιά',
+      'ροδακινα': 'Ροδακινιά',
+      'νεκταρινια': 'Νεκταρινιά',
+      'νεκταρινι': 'Νεκταρινιά',
+      'βερικοκια': 'Χρυσομηλιά / Βερικοκιά',
+      'βερικοκκια': 'Χρυσομηλιά / Βερικοκιά',
+      'βεπικοκια': 'Χρυσομηλιά / Βερικοκιά',
+      'βερικοκρο': 'Χρυσομηλιά / Βερικοκιά',
+      'βερικοκο': 'Χρυσομηλιά / Βερικοκιά',
+      'βερικοκα': 'Χρυσομηλιά / Βερικοκιά',
+      'χρυσομηλια': 'Χρυσομηλιά / Βερικοκιά',
+      'χρυσομηλιεσ': 'Χρυσομηλιά / Βερικοκιά',
+      'χρυσομηλο': 'Χρυσομηλιά / Βερικοκιά',
+      'χρυσομηλα': 'Χρυσομηλιά / Βερικοκιά',
+      'κερασια': 'Κερασιά',
+      'κερασι': 'Κερασιά',
+      'αμυγδαλια': 'Αμυγδαλιά',
+      'αμυγδαλο': 'Αμυγδαλιά',
+      'αμυγδαλα': 'Αμυγδαλιά',
+      'βυσσινια': 'Βυσσινιά',
+      'δαμασκηνια': 'Δαμασκηνιά',
+      'δαμασκηνα': 'Δαμασκηνιά',
+      'δαμασκηνιο': 'Δαμασκηνιά',
+      'δαμασκηνιεσ': 'Δαμασκηνιά',
+      'δαμασκηνων': 'Δαμασκηνιά',
+      'δασκασηνια': 'Δαμασκηνιά',
+      'δασκασηνιασ': 'Δαμασκηνιά',
+      'δασκασηνιεσ': 'Δαμασκηνιά',
+      'δασκασηνιων': 'Δαμασκηνιά',
+      'δασκασηνιο': 'Δαμασκηνιά',
+      'δασκασηνιοσ': 'Δαμασκηνιά',
+      'δασικα': 'Δασικά',
+      'δασικο': 'Δασικά',
+      'δασικων': 'Δασικά',
+      'δασικα δενδρα': 'Δασικά',
+      'δασικα δεντρα': 'Δασικά',
+      'δασικο δεντρο': 'Δασικά',
+      'δασικα ειδη': 'Δασικά',
+      'δασικα ειδη σε φυτωριο': 'Δασικά',
+      'δασικα σε φυτωριο': 'Δασικά',
+      'ιαπωνικη δαμασκηνια': 'Δαμασκηνιά',
+      'κορομηλια': 'Κορομηλιά',
+      'καρυδια': 'Καρύδια',
+      'καρρυδια': 'Καρύδια',
+      'καρρυδιασ': 'Καρύδια',
+      'καρυδιασ': 'Καρύδια',
+      'καρυδι': 'Καρύδια',
+      'καρυδια βραζιλιασ': 'Καρύδια',
+      'καρυδια βραζιλια': 'Καρύδια',
+      'καρυδι βραζιλιασ': 'Καρύδια',
+      'καρυδιων βραζιλιασ': 'Καρύδια',
+      'φουντουκια': 'Φουντούκια',
+      'φουντουκι': 'Φουντούκια',
+      'φουντουκιας': 'Φουντούκια',
+      'φουντουκιου': 'Φουντούκια',
+      'φουντουκιων': 'Φουντούκια',
+      'φουντουκια/φουντουκιας': 'Φουντούκια',
+      'κελυφωτο φιστικι': 'Κελυφωτό Φιστίκι',
+      'κελυφωτα φιστικια': 'Κελυφωτό Φιστίκι',
+      'κελυφωτου φιστικιου': 'Κελυφωτό Φιστίκι',
+      'κελυφωτων φιστικιων': 'Κελυφωτό Φιστίκι',
+      'κελυφωτη φιστικια': 'Κελυφωτό Φιστίκι',
+      'κελυφωτες φιστικιες': 'Κελυφωτό Φιστίκι',
+      'φιστικι κελυφωτο': 'Κελυφωτό Φιστίκι',
+      'φιστικια κελυφωτα': 'Κελυφωτό Φιστίκι',
+      'φιστικια κελυφωτη': 'Κελυφωτό Φιστίκι',
+      'φιστικι': 'Κελυφωτό Φιστίκι',
+      'φιστικια': 'Κελυφωτό Φιστίκι',
+      'φιστικια αιγινησ': 'Κελυφωτό Φιστίκι',
+      'φιστικι αιγινησ': 'Κελυφωτό Φιστίκι',
+      'φιστικια κελυφωτα αιγινησ': 'Κελυφωτό Φιστίκι',
+      'φιστικια κελυφωτη αιγινησ': 'Κελυφωτό Φιστίκι',
+      'συκια': 'Συκιά',
+      'συκο': 'Συκιά',
+      'συκα': 'Συκιά',
+      'ακτινιδια': 'Ακτινιδιά',
+      'ακτινιδιο': 'Ακτινιδιά',
+      'ρυζι': 'Ρύζι',
+      'καπνοσ': 'Καπνά',
+      'καπνος': 'Καπνά',
+      'καπνα': 'Καπνά',
+      'καπνο': 'Καπνά',
+      'καπνου': 'Καπνά',
+      'καπνων': 'Καπνά',
+      'καπνεσ': 'Καπνά',
+      'φραουλα': 'Φράουλα',
+      'φραουλεσ': 'Φράουλα',
+      'κρεμμυδι': 'Κρεμμυδοειδή',
+      'κρεμμυδια': 'Κρεμμυδοειδή',
+      'κρεμμυδακι': 'Κρεμμυδοειδή',
+      'κρεμμυδακια': 'Κρεμμυδοειδή',
+      'κρεμμυδι ξερο': 'Κρεμμυδοειδή',
+      'κρεμμυδια ξερα': 'Κρεμμυδοειδή',
+      'ξερο κρεμμυδι': 'Κρεμμυδοειδή',
+      'ξερα κρεμμυδια': 'Κρεμμυδοειδή',
+      'κρεμμυδοειδη': 'Κρεμμυδοειδή',
+      'κρεμμυδοειδη λαχανικα': 'Κρεμμυδοειδή',
+      'κρεμμυδοειδη λαχανικων': 'Κρεμμυδοειδή',
+      'κρεμμυδοειδησ': 'Κρεμμυδοειδή',
+      'κρεμμυδοειδεσ': 'Κρεμμυδοειδή',
+      'κρεμμυδοειδου': 'Κρεμμυδοειδή',
+      'κρεμμυδοειδων': 'Κρεμμυδοειδή',
+      'κρεμμυδιου': 'Κρεμμυδοειδή',
+      'κρεμμυδιων': 'Κρεμμυδοειδή',
+      'χλωρο κρεμμυδακι': 'Κρεμμυδοειδή',
+      'χλωρα κρεμμυδακια': 'Κρεμμυδοειδή',
+      'φρεσκο κρεμμυδακι': 'Κρεμμυδοειδή',
+      'φρεσκα κρεμμυδακια': 'Κρεμμυδοειδή',
+      'κρεμμυδακια για τουρσι': 'Κρεμμυδοειδή',
+      'σκορδο': 'Σκόρδο',
+      'σκορδα': 'Σκόρδο',
+      'μαρουλι': 'Μαρούλια',
+      'μαρουλια': 'Μαρούλια',
+      'κατσαρα μαρουλια': 'Μαρούλια',
+      'κατσαρο μαρουλι': 'Μαρούλια',
+      'κεφαλωτα μαρουλια': 'Μαρούλια',
+      'κεφαλωτο μαρουλι': 'Μαρούλια',
+      'κοινα μαρουλια': 'Μαρούλια',
+      'κοινο μαρουλι': 'Μαρούλια',
+      'μαρουλια σαλατεσ': 'Μαρούλια',
+      'μαρουλι σαλατα': 'Μαρούλια',
+      'σαλατεσ μαρουλια': 'Μαρούλια',
+      'πετρομαρουλο': 'Μαρούλια',
+      'πετρομαρουλα': 'Μαρούλια',
+      'ροκα': 'Ρόκα',
+      'ροκεσ': 'Ρόκα',
+      'αγρια ροκα': 'Ρόκα',
+      'αγριεσ ροκεσ': 'Ρόκα',
+      'ροκα αγρια': 'Ρόκα',
+      'ημερη ροκα': 'Ρόκα',
+      'κουνουπιδι': 'Κουνουπίδι',
+      'κουνουπιδια': 'Κουνουπίδι',
+      'μπροκολο': 'Μπρόκολο',
+      'μπροκολα': 'Μπρόκολο',
+      'φασολι': 'Φασόλι',
+      'φασολια': 'Φασόλι',
+      'φασολακι': 'Φασόλι',
+      'φασολακια': 'Φασόλι',
+      'βρωμη': 'Βρώμη',
+      'σιχαλι': 'Σίκαλη',
+      'σικαλη': 'Σίκαλη',
+      'καλαμποκι': 'Καλαμπόκι / Αραβόσιτος',
+      'καλαμποκια': 'Καλαμπόκι / Αραβόσιτος',
+      'γλυκο καλαμποκι': 'Καλαμπόκι / Αραβόσιτος',
+      'γλυκοκαλαμποκο': 'Καλαμπόκι / Αραβόσιτος',
+      'καλαμποκι γλυκο': 'Καλαμπόκι / Αραβόσιτος',
+      'αραβοσιτοσ': 'Καλαμπόκι / Αραβόσιτος',
+      'αραβοσιτο': 'Καλαμπόκι / Αραβόσιτος',
+      'αραβοσιτα': 'Καλαμπόκι / Αραβόσιτος',
+      'αραβοσιτοσ γλυκοσ': 'Καλαμπόκι / Αραβόσιτος',
+      'γλυκοσ αραβοσιτοσ': 'Καλαμπόκι / Αραβόσιτος',
+      'γλυκο αραβοσιτοσ': 'Καλαμπόκι / Αραβόσιτος',
+      'γλυκοαραβοσιτοσ': 'Καλαμπόκι / Αραβόσιτος',
+      'καλαγχοη': 'Καλαγχόη',
+      'καλανχοη': 'Καλαγχόη',
+      'καλανχοη η καλαγχοη': 'Καλαγχόη',
+      'καλαγχοη η καλανχοη': 'Καλαγχόη',
+      'βαμβακι': 'Βαμβάκι',
+      'ηλιανθοσ': 'Ηλίανθος',
+      'γαριφαλια': 'Γαρυφαλιά',
+      'γαρυφαλλα': 'Γαρυφαλιά',
+      'γαρυφαλλια': 'Γαρυφαλιά',
+      'γαρυφαλια': 'Γαρυφαλιά',
+      'γερανια': 'Γεράνι',
+      'γερανι': 'Γεράνι',
+      'γερανιο': 'Γεράνι',
+      'γερανιος': 'Γεράνι',
+      'γερανιων': 'Γεράνι',
+      'γαριφαλλα': 'Γαρυφαλιά',
+      'ηλιανθο': 'Ηλίανθος',
+      'ηλιανθοσ κονδυλοριζοσ': 'Ηλίανθος',
+      'ηλιανθο κονδυλοριζο': 'Ηλίανθος',
+      'κονδυλοριζοσ ηλιανθοσ': 'Ηλίανθος',
+      'κονδυλοριζο ηλιανθο': 'Ηλίανθος',
+      'κονδυλοριζοσ': 'Ηλίανθος',
+      'κονδυλοριζο': 'Ηλίανθος',
+      'ροδι': 'Ρόδι',
+      'ροδια': 'Ρόδι',
+      'αγκιναρα': 'Αγκινάρα',
+      'αγκιναρεσ': 'Αγκινάρα',
+      'αγγιναρα': 'Αγκινάρα',
+      'αγγιναρεσ': 'Αγκινάρα',
+      'αγρια αγκιναρα': 'Αγκινάρα',
+      'αγριεσ αγκιναρεσ': 'Αγκινάρα',
+      'αγκιναρα αγρια': 'Αγκινάρα',
+      'αγριοαγκιναρα': 'Αγκινάρα',
+      'αγριοαγκιναρεσ': 'Αγκινάρα',
+      'αγρια αγγιναρα': 'Αγκινάρα',
+      'αγριοαγγιναρα': 'Αγκινάρα',
+      'σπανακι': 'Σπανάκι',
+      'καροτο': 'Καρότο',
+      'καροτα': 'Καρότο',
+      'πρασο': 'Πράσο',
+      'πρασα': 'Πράσο',
+      'σελινο': 'Σέλινο',
+      'μαιντανοσ': 'Μαϊντανός',
+      'ανηθοσ': 'Άνηθος',
+      'αρακασ': 'Μπιζέλι / Αρακάς',
+      'αρακα': 'Μπιζέλι / Αρακάς',
+      'αρακαδεσ': 'Μπιζέλι / Αρακάς',
+      'αρακαδων': 'Μπιζέλι / Αρακάς',
+      'μπιζελι': 'Μπιζέλι / Αρακάς',
+      'μπιζελια': 'Μπιζέλι / Αρακάς',
+      'μπιζελι με λοβο': 'Μπιζέλι / Αρακάς',
+      'μπιζελια με λοβο': 'Μπιζέλι / Αρακάς',
+      'μπιζελι ξερο': 'Μπιζέλι / Αρακάς',
+      'μπιζελια ξερα': 'Μπιζέλι / Αρακάς',
+      'μπιζελι φρεσκο χωρισ λοβο': 'Μπιζέλι / Αρακάς',
+      'μπιζελια χωρισ λοβο': 'Μπιζέλι / Αρακάς',
+      'μπιζελια φρεσκα': 'Μπιζέλι / Αρακάς',
+      'μπιζελι χλωρο': 'Μπιζέλι / Αρακάς',
+      'αρακας με': 'Μπιζέλι / Αρακάς',
+      'αρακας με λοβο': 'Μπιζέλι / Αρακάς',
+      'αρακας με λοβον': 'Μπιζέλι / Αρακάς',
+      'αρακας με λοβουσ': 'Μπιζέλι / Αρακάς',
+      'αρακας με λοβους': 'Μπιζέλι / Αρακάς',
+      'κουκια': 'Κουκιά',
+      'ρεβιθια': 'Ρεβίθια',
+      'φακη': 'Φακή',
+      'φακεσ': 'Φακή',
+      'μηδικη': 'Μηδική',
+      'τριφυλλι': 'Τριφύλλι',
+      'μπανανα': 'Μπανάνα',
+      'μπανανεσ': 'Μπανάνα',
+      'μπανανιεσ': 'Μπανάνα',
+      'μπανανια': 'Μπανάνα',
+      'μπανανιασ': 'Μπανάνα',
+      'μπανανιων': 'Μπανάνα',
+      'κυμινο': 'Κύμινο',
+      'κυμινα': 'Κύμινο',
+      'αγριοκυμινο': 'Κύμινο',
+      'αγριοκυμινα': 'Κύμινο',
+      'αγριο κυμινο': 'Κύμινο',
+      'αγριο κυμινα': 'Κύμινο',
+      'ακροδρυα': 'Ακρόδρυα',
+      'ακροδρυο': 'Ακρόδρυα',
+      'ακροδρυων': 'Ακρόδρυα',
+      'μηλοειδη': 'Μηλοειδή',
+      'μηλοειδεσ': 'Μηλοειδή',
+      'μηλοειδων': 'Μηλοειδή',
+      'πυρηνοκαρπα': 'Πυρηνόκαρπα',
+      'πυρηνοκαρπεσ': 'Πυρηνόκαρπα',
+      'πυρηνοκαρπων': 'Πυρηνόκαρπα',
+      'αλλα ειδη πυρηνοκαρπων': 'Πυρηνόκαρπα',
+      'αλλα πυρηνοκαρπα': 'Πυρηνόκαρπα',
+      'λοιπα πυρηνοκαρπα': 'Πυρηνόκαρπα',
+      'κολοκυνθοειδη': 'Κολοκυνθοειδή',
+      'κολοκυνθοειδων': 'Κολοκυνθοειδή',
+      'αλλα κολοκυνθοειδη': 'Κολοκυνθοειδή',
+      'αλλα ειδη κολοκυνθοειδων': 'Κολοκυνθοειδή',
+      'λοιπα κολοκυνθοειδη': 'Κολοκυνθοειδή',
+      'αλλα κολοκυνθοειδη με μη εδωδιμο φλοιο': 'Κολοκυνθοειδή με μη εδώδιμο φλοιό',
+      'αλλα κολοκυνθοειδη με μη εδωδιμο φλοιοσ': 'Κολοκυνθοειδή με μη εδώδιμο φλοιό',
+      'κολοκυνθοειδη με μη εδωδιμο φλοιο': 'Κολοκυνθοειδή με μη εδώδιμο φλοιό',
+      'κολοκυνθοειδη με μη εδωδιμο φλοιοσ': 'Κολοκυνθοειδή με μη εδώδιμο φλοιό',
+      'αλλα σαλατικα': 'Φυλλώδη λαχανικά',
+      'αλλα ειδη σαλατικων': 'Φυλλώδη λαχανικά',
+      'λοιπα σαλατικα': 'Φυλλώδη λαχανικά',
+      'σαλατικα': 'Φυλλώδη λαχανικά',
+      'σαλατικων': 'Φυλλώδη λαχανικά',
+      'αλλα φυλλωδη λαχανικα': 'Φυλλώδη λαχανικά',
+      'αλλα φυλλωδη λαχανικων': 'Φυλλώδη λαχανικά',
+      'αλλα ειδη φυλλωδων λαχανικων': 'Φυλλώδη λαχανικά',
+      'λοιπα φυλλωδη λαχανικα': 'Φυλλώδη λαχανικά',
+      'φυλλωδη λαχανικα': 'Φυλλώδη λαχανικά',
+      'φυλλωδων λαχανικων': 'Φυλλώδη λαχανικά',
+      'αλθεα': 'Αλθαία',
+      'αλθεασ': 'Αλθαία',
+      'αλθαια': 'Αλθαία',
+      'αλθαιασ': 'Αλθαία',
+      'ριζωματωδη': 'Ριζωματώδη',
+      'ριζωματωδων': 'Ριζωματώδη',
+      'αλλα ριζωματωδη': 'Ριζωματώδη',
+      'αλλα ειδη ριζωματωδων': 'Ριζωματώδη',
+      'λοιπα ριζωματωδη': 'Ριζωματώδη',
+      'ριζωματωδη κηπευτικα': 'Ριζωματώδη',
+      'ριζωματωδη κηπευτικων': 'Ριζωματώδη',
+      'αλλα ριζωματωδη κηπευτικα': 'Ριζωματώδη',
+      'αλλα ριζωματωδη κηπευτικων': 'Ριζωματώδη',
+      'αλλα ειδη ριζωματωδων κηπευτικων': 'Ριζωματώδη',
+      'λοιπα ριζωματωδη κηπευτικα': 'Ριζωματώδη',
+      'ριζωδεισ': 'Ριζωματώδη',
+      'ριζωδη': 'Ριζωματώδη',
+      'ριζωδων': 'Ριζωματώδη',
+      'αλλεσ ριζωδεισ': 'Ριζωματώδη',
+      'αλλεσ ριζωδη': 'Ριζωματώδη',
+      'αλλα ειδη ριζωδων': 'Ριζωματώδη',
+      'λοιπεσ ριζωδεισ': 'Ριζωματώδη'
+    };
+
+    const SPACE_SEPARATED_CROPS = [
+      'αγγουρι', 'αγγουρια', 'αγγουρακι', 'αγγουρακια',
+      'κολοκυθι', 'κολοκυθια', 'κολοκυθακι', 'κολοκυθακια', 'κολοκυθα',
+      'καρπουζι', 'καρπουζια', 'πεπονι', 'πεπονια',
+      'τοματα', 'ντοματα', 'πιπερια', 'μελιτζανα',
+      'αβοκαντο', 'ελια', 'αμπελι', 'αμπελια', 'αμπελη', 'αμπελοφυλλα', 'πατατα',
+      'λεμονια', 'πορτοκαλια', 'μανταρινια', 'κλημεντινη', 'γκρειπφρουτ', 'κιτρια', 'νερατζια', 'κουμκουατ', 'φραπα',
+      'μηλια', 'αχλαδια', 'κυδωνια', 'μουσμουλια',
+      'ροδακινια', 'νεκταρινια', 'βερικοκια', 'κερασια', 'αμυγδαλια', 'βυσσινια', 'δαμασκηνια', 'δαμασκηνα', 'κορομηλια',
+      'καρυδια', 'φουντουκια', 'φουντουκι', 'φουντουκιας', 'φιστικι', 'φιστικια', 'κελυφωτο', 'κελυφωτα', 'κελυφωτη', 'καρρυδια', 'καρρυδιασ', 'καρυδιασ', 'συκια', 'ακτινιδια', 'ροδι', 'μπανανα', 'μπανανια', 'μπανανεσ', 'μπανανιεσ',
+      'φραουλα', 'κρεμμυδι', 'σκορδο', 'βασιλικοσ', 'βασιλικο', 'βασιλικος', 'βερονικα', 'βερονικη', 'βιολετα', 'βιολετεσ', 'βιολα', 'βολβινα', 'βολβοι', 'βολβωδη', 'γογγυλι', 'γογγυλια', 'γογγυλοκραμβη', 'γογγυλοκραμβεσ', 'γουλι', 'γουλια', 'ασκαλονια', 'ασκαλωνια', 'ασκαλονιο', 'ασκαλωνιο', 'μαρουλι', 'μαρουλια', 'πετρομαρουλο', 'πετρομαρουλα', 'ροκα', 'λαχανο', 'κουνουπιδι', 'μπροκολο', 'κεχρι', 'κεχρια', 'κεχροσεταρια', 'κεχροσεταριεσ', 'σοργο', 'σοργοσ', 'κραμπι', 'κραμπια', 'κραμβεσ', 'κραμβη', 'κραμβων', 'σπανακι', 'καροτο', 'πρασο', 'αγκιναρα', 'αγριοαγκιναρα', 'αγγιναρα',
+      'φασολι', 'φασολια', 'φασολακι', 'φασολακια', 'αρακασ', 'αρακα', 'αρακαδεσ', 'μπιζελι', 'μπιζελια', 'κουκια', 'ρεβιθια', 'φακη',
+      'σιταρι', 'κριθαρι', 'κριθαριου', 'βρωμη', 'βρωμησ', 'σικαλη', 'καλαμποκι', 'καλαμποκια', 'γλυκοκαλαμποκο', 'αραβοσιτοσ', 'αραβοσιτο', 'αραβοσιτα', 'γλυκοαραβοσιτοσ', 'σιτηρα', 'ρυζι', 'βαμβακι', 'ηλιανθοσ', 'ηλιανθο', 'κονδυλοριζοσ', 'κονδυλοριζο', 'γαριφαλια', 'γαριφαλλα', 'γαρυφαλλα', 'γαρυφαλλια', 'γαρυφαλια', 'καπνοσ', 'καπνο', 'καπνα', 'καπνοσ', 'καπνου', 'καπνων', 'καπνεσ', 'μηδικη', 'τριφυλλι',
+      'ακροδρυα', 'ακροδρυο', 'μηλοειδη', 'πυρηνοκαρπα', 'αλθεα', 'αλθαια', 'ανδρακλα', 'ανδρακια', 'αντρακλα', 'αντρακια', 'γλυστριδα', 'αντιβ', 'αντιδι', 'αντιδια', 'αντιδιες', 'κατσαρα', 'κατσαρο', 'αντιβια', 'βατομουρα', 'βατομουρια', 'βατομουρο', 'ζαχαροτευτλο', 'ζαχαροτευτλα', 'ζαχαροτευτλου', 'ζαχαροτευτλων', 'ζαχαροτευτλοσ', 'κτηνοτροφικα', 'κτηνοτροφικο', 'κτηνοτροφικων', 'κτηνοτροφικου', 'τευτλα', 'τευτλο', 'τευτλων', 'τευτλου', 'παντζαρι', 'παντζαρια', 'καρδαμο', 'καρδαμωμο', 'γαιοκαρδαμο', 'βλασταρια', 'φυτρεσ', 'σιναπι', 'καρποι', 'καρπος', 'καρπων', 'αρκευθος', 'αρκευθου', 'αρκουθος', 'αρκουθου'
+    ];
+
+    function titleCaseGreek(str) {
+      return str
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(w => w.length <= 3 && ['και', 'σε', 'του', 'της', 'των', 'για'].includes(normalizeText(w))
+          ? normalizeText(w)
+          : w.charAt(0).toLocaleUpperCase('el') + w.slice(1).toLocaleLowerCase('el'))
+        .join(' ')
+        .replace(/^./, ch => ch.toLocaleUpperCase('el'));
+    }
+
+    function getCanonicalCropName(rawPart, contextText = '') {
+      const rawStr = (rawPart || '').toString().trim();
+      const rawNormCheck = normalizeText(rawStr).replace(/\s+/g, ' ');
+      if (EXCLUDED_CROPS_NORM.has(rawNormCheck)) {
+        return '';
+      }
+      if (
+        rawNormCheck.includes('αγροι μετα τη συγκομιδη') ||
+        rawNormCheck.includes('αγροσ μετα τη συγκομιδη') ||
+        rawNormCheck.startsWith('αγροι ') ||
+        rawNormCheck.startsWith('αγροσ ') ||
+        rawNormCheck === 'αγροι' ||
+        rawNormCheck === 'αγροσ'
+      ) {
+        return 'Αγροί μετά τη συγκομιδή της καλλιέργειας ή πριν την κατεργασία του εδάφους για σπορά';
+      }
+      if (rawNormCheck.includes('ακαλλιεργητεσ εκτασεισ')) {
+        return 'Ακαλλιέργητες εκτάσεις';
+      }
+      if (rawNormCheck.includes('αδειεσ αποθηκεσ σιτηρων')) {
+        return 'Άδειες αποθήκες σιτηρών';
+      }
+      if (!rawPart) return '';
+
+      let cleaned = rawPart
+        .toString()
+        .replace(/[*†‡]+/g, ' ')
+        .replace(/^[^:]{2,35}:\s*/i, '')
+        .replace(/[()&/]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const rawNorm = normalizeText(cleaned).replace(/l/g, 'λ');
+      const rawWords = rawNorm.split(' ').filter(Boolean);
+      if (rawWords.some(w => CUCUMBER_TOKENS.has(w))) {
+        const resolved = resolveCucumberCrops(`${cleaned} ${contextText}`);
+        return resolved[0] || CUCUMBER_GREENHOUSE;
+      }
+      if (hasGrapeToken(rawNorm)) {
+        const resolved = resolveGrapeCrops(`${cleaned} ${contextText}`);
+        return resolved[0] || GRAPE_TABLE;
+      }
+
+      let norm = rawNorm
+        .replace(/(^|\s)(καρποι|καρπος|καρπων|ψυχανθ[ηωνοεσ]*|θερμοκηπιου|υπαιθρου|υπαιθρια|θερμοκηπιακα|σε θερμοκηπιο|στον αγρο|ολεσ|ποικιλιεσ|ανοιξιατικ[αοηεσων]*|ανοιξιακ[αοηεσων]*|χειμεριν[αοηεσων]*|χειμερι[αοηεσων]*|χειμωνιατικ[αοηεσων]*|εαριν[αοηεσων]*|φθινοπωριν[αοηεσων]*|για τουρσι|τουρσι|βιομηχανικησ|βιομηχανικη|επιτραπεζια|επιτραπεζιεσ|οινοποιησιμα|οινοποιησησ|νωπησ|νωπη|ξηρησ|ξηρη|ξερ[οαηων]*|φρεσκ[οαηων]*|χλωρ[οαηων]*|με\s+λοβ[οουσους]*|χωρισ\s+λοβ[οουσους]*|υ|θ)(?=$|\s)/g, ' ')
+        .replace(/[-–—]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!norm || norm.length < 2) return '';
+
+      if (EXACT_CROP_MAP[norm]) return EXACT_CROP_MAP[norm];
+
+      if (norm.includes('δρεπτ')) {
+        return 'Δρεπτά Άνθη';
+      }
+
+      if (norm.includes('μαρουλ') || norm.includes('πετρομαρουλ')) {
+        return 'Μαρούλια';
+      }
+
+      if (norm.includes('ασκαλον') || norm.includes('ασκαλων')) {
+        return 'Ασκαλώνια';
+      }
+
+      if (norm.includes('βασιλικ')) {
+        return 'Βασιλικός';
+      }
+
+      if (norm.includes('βερονικ')) {
+        return 'Βερονίκη';
+      }
+
+      if (norm.includes('βιολετ') || /^βιολ(α|ασ|εσ|ων)?(\s|$)/.test(norm)) {
+        return 'Βιολέτα';
+      }
+
+      if (norm.includes('βολβ')) {
+        return 'Βολβώδη Καλλωπιστικά Φυτά';
+      }
+
+      if (norm.includes('γογγυλοκραμβ')) {
+        return 'Γογγυλοκράμβη';
+      }
+
+      if (norm.includes('γογγυλ')) {
+        return 'Γογγύλι';
+      }
+
+      if (norm.includes('γουλ')) {
+        return 'Γούλι';
+      }
+
+      if (norm.includes('γλαδιολ')) {
+        return 'Γλαδίολος';
+      }
+
+      if (norm.includes('καλαγχο') || norm.includes('καλανχο')) {
+        return 'Καλαγχόη';
+      }
+
+      if (norm.includes('καλαμποκ') || norm.includes('γλυκοκαλαμποκ') || norm.includes('αραβοσιτ') || norm.includes('γλυκοαραβοσιτ')) {
+        return 'Καλαμπόκι / Αραβόσιτος';
+      }
+
+      if (
+        norm === 'ανθη' ||
+        norm === 'ανθοσ' ||
+        norm === 'ανθων' ||
+        norm.includes('κομμενα ανθη') ||
+        norm === 'ανθοκομικα' ||
+        norm.startsWith('ανθοκομικ') ||
+        norm.startsWith('καλλωπιστικ') ||
+        norm.startsWith('ανθοφορ')
+      ) {
+        return 'Καλλωπιστικά Φυτά';
+      }
+
+      if (/^βρωμ/i.test(norm)) return 'Βρώμη';
+      if (/\b(καρδαμ[οω]σ?|γαιοκαρδαμ[οω]σ?|βλασταρ[ιαοεσων]*|φυτρ[εαοεσων]*|σιναπ[ιαοεσων]*)\b/i.test(norm)) return 'Κάρδαμο';
+
+      const stemCandidates = [
+        norm,
+        norm.replace(/ων$/, 'ε'),
+        norm.replace(/ων$/, 'α'),
+        norm.replace(/ων$/, 'ο'),
+        norm.replace(/ων$/, 'ι'),
+        norm.replace(/εσ$/, 'α'),
+        norm.replace(/εσ$/, 'η'),
+        norm.replace(/ασ$/, 'α'),
+        norm.replace(/ια$/, 'ι'),
+        norm.replace(/α$/, 'ο'),
+        norm.replace(/α$/, 'ι')
+      ];
+
+      for (const cand of stemCandidates) {
+        if (EXACT_CROP_MAP[cand]) return EXACT_CROP_MAP[cand];
+      }
+            if (
+        /\bεσπεριδοειδ(?:η|ων|ησ|οσ|ου|εσ)?\b/i.test(norm) ||
+        /\bεσπεριδοειδ(?:η|ων|ησ|οσ|ου|εσ)?\b/i.test(rawNormCheck)
+      ) {
+        return 'Εσπεριδοειδή';
+      }
+            if (
+        /\bκαπν(?:οσ?|ο|α|ου|ων|εσ)?\b/i.test(norm) ||
+        /\bκαπν(?:οσ?|ο|α|ου|ων|εσ)?\b/i.test(rawNormCheck)
+      ) {
+        return 'Καπνά';
+      }
+            if (
+        /\bκατσαρ(?:α|ο|εσ|η|οσ|ου|ων)\b/i.test(norm) ||
+        /\bκατσαρ(?:α|ο|εσ|η|οσ|ου|ων)\b/i.test(rawNormCheck)
+      ) {
+        return '';
+      }
+            if (
+        /\bκινεζικ(?:ο|α|ου|ων)\s+λαχαν(?:ο|α|ου|ων)(?:\s+(?:κ\.?α\.?|κα))?\b/i.test(norm) ||
+        /\bκινεζικ(?:ο|α|ου|ων)\s+λαχαν(?:ο|α|ου|ων)(?:\s+(?:κ\.?α\.?|κα))?\b/i.test(rawNormCheck)
+      ) {
+        return 'Κινέζικο Λάχανο';
+      }
+            if (
+        /\bκλειστ(?:ων|οι|οσ|ου)\s+χωρ(?:ων|οι|οσ|ου)\b/i.test(norm) ||
+        /\bκλειστ(?:ων|οι|οσ|ου)\s+χωρ(?:ων|οι|οσ|ου)\b/i.test(rawNormCheck)
+      ) {
+        return '';
+      }
+            const stripColorWildWords = s =>
+        (s || '')
+          .replace(/\bκοκκιν(?:ο|α|η|ες|ου|ων|οσ)\b/gi, ' ')
+          .replace(/\bαγρι(?:ο|α|η|ες|ου|ων|οσ)\b/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+      const normWithoutColorWild = stripColorWildWords(norm);
+      const rawWithoutColorWild = stripColorWildWords(rawNormCheck);
+
+      if (
+        !normWithoutColorWild ||
+        /^κοκκιν(?:ο|α|η|ες|ου|ων|οσ)$/i.test(norm) ||
+        /^αγρι(?:ο|α|η|ες|ου|ων|οσ)$/i.test(norm) ||
+        /^κοκκιν(?:ο|α|η|ες|ου|ων|οσ)$/i.test(rawNormCheck) ||
+        /^αγρι(?:ο|α|η|ες|ου|ων|οσ)$/i.test(rawNormCheck)
+      ) {
+        return '';
+      }
+
+      if (normWithoutColorWild !== norm) {
+        norm = normWithoutColorWild;
+        if (EXACT_CROP_MAP[norm]) return EXACT_CROP_MAP[norm];
+      }
+
+      if (/\bφραγκοσταφυλ(?:ο|α|ου|ων|οσ)?\b/i.test(norm) || /\bφραγκοσταφυλ(?:ο|α|ου|ων|οσ)?\b/i.test(rawWithoutColorWild)) {
+        return 'Φραγκοστάφυλο';
+      }
+      if (/\b(?:κοκκινοφυλλ(?:ο|α|ου|ων|οσ)?\s+)?κιχωρι(?:ο|α|οι|ου|ων|οσ)?(?:\s+ραντικι(?:ο|α|ου|ων)?)?\b/i.test(norm) || /\bκιχωρ/i.test(rawWithoutColorWild)) {
+        return 'Κιχώριο (Ραντίκιο)';
+      }
+      if (
+        norm.includes('κολοκυθοειδ') ||
+        norm.includes('κολοκυνθοειδ') ||
+        rawNormCheck.includes('κολοκυθοειδ') ||
+        rawNormCheck.includes('κολοκυνθοειδ') ||
+        /\b(?:μη\s+εδωδιμ|βρωσιμ)(?:ο|οσ|ου|ων|α|η|εσ)?\s+φλοι(?:ο|οσ|ου|ων)?\b/i.test(norm) ||
+        /\b(?:μη\s+εδωδιμ|βρωσιμ)(?:ο|οσ|ου|ων|α|η|εσ)?\s+φλοι(?:ο|οσ|ου|ων)?\b/i.test(rawNormCheck)
+      ) {
+        return 'Κολοκυθοειδή';
+      }
+            if (
+        norm.includes('κραμβοειδ') ||
+        rawNormCheck.includes('κραμβοειδ') ||
+        /\bκραμπ(?:ι|ια|εσ|η|ων)?(?:\s+(?:κοκκιν(?:ο|α|η|ες)|λευκ(?:ο|α|η|ες)|σαβοι))?\b/i.test(norm) ||
+        /\bκραμπ(?:ι|ια|εσ|η|ων)?(?:\s+(?:κοκκιν(?:ο|α|η|ες)|λευκ(?:ο|α|η|ες)|σαβοι))?\b/i.test(rawNormCheck) ||
+        /\bσαβοι\b/i.test(norm) ||
+        /\bσαβοι\b/i.test(rawNormCheck)
+      ) {
+        return 'Κραμβοειδή';
+      }
+            if (
+        norm.includes('κρεμμυδοειδ') ||
+        rawNormCheck.includes('κρεμμυδοειδ') ||
+        /\bκρεμμυδ(?:ι|ια|ακι|ακια|ιου|ιων|οσ)?(?:\s+(?:ξερ(?:ο|α|η|εσ)|χλωρ(?:ο|α|η|εσ)|φρεσκ(?:ο|α|η|εσ)|λαχανικ(?:α|ων)))?\b/i.test(norm) ||
+        /\bκρεμμυδ(?:ι|ια|ακι|ακια|ιου|ιων|οσ)?(?:\s+(?:ξερ(?:ο|α|η|εσ)|χλωρ(?:ο|α|η|εσ)|φρεσκ(?:ο|α|η|εσ)|λαχανικ(?:α|ων)))?\b/i.test(rawNormCheck)
+      ) {
+        return 'Κρεμμυδοειδή';
+      }
+            if (
+        /\bκτηνοτροφικ(?:α|ο|ων|ου)\s+τευτλ(?:α|ο|ων|ου)(?:\s+παντζαρ(?:ι|ια|ιου|ιων))?\b/i.test(norm) ||
+        /\bκτηνοτροφικ(?:α|ο|ων|ου)\s+τευτλ(?:α|ο|ων|ου)(?:\s+παντζαρ(?:ι|ια|ιου|ιων))?\b/i.test(rawNormCheck)
+      ) {
+        return 'Κτηνοτροφικά Τεύτλα';
+      }
+      if (norm.includes('δαμασκ') || norm.includes('δασκασην')) return 'Δαμασκηνιά';
+      if (norm.includes('δασικ')) return 'Δασικά';
+      if (norm.includes('πυρηνοκαρπ')) return 'Πυρηνόκαρπα';
+      if (norm.includes('μη εδωδιμο φλοιο') && norm.includes('κολοκυνθοειδ')) return 'Κολοκυνθοειδή με μη εδώδιμο φλοιό';
+      if (norm.includes('κολοκυνθοειδ')) return 'Κολοκυνθοειδή';
+      if (norm.includes('σαλατικ') || norm.includes('φυλλωδ')) return 'Φυλλώδη λαχανικά';
+      if (norm.startsWith('αλεξανδριν')) return 'Αλεξανδρινό (είδη Poinsettia)';
+      if (norm.startsWith('αζαλε') || norm.startsWith('ροδοδενδρ')) return 'Ροδόδενδρο (Αζαλέα)';
+      if (norm.includes('κυμινο') || norm.includes('κυμινα')) return 'Κύμινο';
+      if (norm.includes('ριζωματωδ') || norm.includes('ριζωδ')) return 'Ριζωματώδη';
+      if (/\bμπαναν[ιαοεσων]*/i.test(norm)) return 'Μπανάνα';
+      if (/\b(ηλιανθ[οασων]*|κονδυλοριζ[οασων]*)\b/i.test(norm)) return 'Ηλίανθος';
+      if (/\b(γαριφαλ[ιαοεσων]*|γαρυφαλ[λαοεσων]*)\b/i.test(norm)) return 'Γαρυφαλιά';
+      if (/\\bγεραν[ιαοεσων]*\\b/i.test(norm)) return 'Γεράνι';
+      if (/\b(αρακα|αρακασ|αρακαδεσ|αρακαδων|μπιζελ[ιαοεσων]*|αρακας\s+με(\s+λοβ[οουσους]*)?)/i.test(norm)) return 'Μπιζέλι / Αρακάς';
+      if (/\b(ανδρακλα|ανδρακλασ|ανδρακλι|ανδρακλια|ανδρακια|αντρακλα|αντρακλασ|αντρακλι|αντρακλια|αντρακια|γλυστριδ)/i.test(norm)) return 'Ανδράκλα';
+      if (/\b(αντιβ|αντιδι|αντιδια|αντιδιες|αντιδιου|αντιδιων|αντιβι|αντιβια|αντιβιο|κατσαρ[αοηωεεσιν]*\s+αντι[δβ][ιαοωεεσιν]*|αντι[δβ][ιαοωεεσιν]*\s+κατσαρ[αοηωεεσιν]*)\b/i.test(norm)) return 'Αντίδι';
+      if (/\b(βατομουρ)/i.test(norm)) return 'Βατομουριά';
+      if (/\b(ζαχαροτευτλ)/i.test(norm)) return 'Ζαχαρότευτλα';
+      if (/\bεσπεριδοειδ[αηοιυων]*\s+(λεμον[ιαοεσων]*)/i.test(norm)) return 'Λεμόνια';
+      if (/\bεσπεριδοειδ[αηοιυων]*\s+(πορτοκαλ[ιαοεσων]*)/i.test(norm)) return 'Πορτοκάλια';
+      if (/\bμοσχοσιταρ/i.test(norm) || (/\bμαλακ[οαηεσων]*\b/i.test(norm) && /\bσιταρ/i.test(norm))) return 'Μαλακό Σιτάρι';
+      if (/\bασπροβατομουρ/i.test(norm)) return 'Βατομουριά';
+      if (/\bαχλαδομηλ/i.test(norm) || /\bαχλαδ[ιαοων]*\s+τυπου\s+nashi\b/i.test(norm)) return 'Αχλαδόμηλο (Nashi)';
+      if (/\bεσπεριδοειδ[αηοιυων]*(\s+ανω\s+των\s+3\s+ετων)?\b/i.test(norm)) return 'Εσπεριδοειδή';
+      if (/\bαχλαδ[ιαοων]*(\s+ανω\s+των\s+3\s+ετων)?\b/i.test(norm)) return 'Αχλαδιά';
+      if (/\bασκαλ[οω]ν[ιαοωηεσ]*/i.test(norm)) return 'Ασκαλώνια';
+      if (/\bαρωματικ[αηωνοεσ]*/i.test(norm)) return 'Αρωματικά Φυτά';
+      if (/\b(λαχανικα\s+)?σολανωδ[ηων]*\s+(?:ν)?τοματ[αηεσων]*/i.test(norm)) return 'Τομάτα';
+      if (/\bκριθαρ/i.test(norm) || /\bσποροι\s+κριθαριου\b/i.test(norm)) return 'Κριθάρι';
+      if (/\bσιταρ/i.test(norm) || /\bσποροι\s+σιταριου\b/i.test(norm)) return 'Σκληρό Σιτάρι';
+
+
+      if (/\b(?:κελυφωτ(?:ο|α|η|ες|ου|ων)?\s+)?φιστικ(?:ια|ιασ|ι|ιο|ιων|ες)?\b/i.test(norm) || /^κελυφωτ(?:ο|α|η|ες|ου|ων)?$/i.test(norm)) {
+        return 'Κελυφωτό Φιστίκι';
+      }
+      if (/\bφουντουκ(?:ια|ιασ|ι|ιο|ιων)?\b/i.test(norm)) {
+        return 'Φουντούκια';
+      }
+      if (/\bκαρ+υδ(?:ια|ιασ|ι|ιο|ιων)?(?:\s+βραζιλ(?:ιασ|ια)?)?\b/i.test(norm)) {
+        return 'Καρύδια';
+      }
+      if (
+        /\b(?:κεν(?:ο|οι|ου|ων)\s+)?αποθηκευτικ(?:ο|οι|ου|ων)\s+χωρ(?:ο|οι|ου|ων)\b/i.test(norm) ||
+        /\b(?:κεν(?:ο|οι|ου|ων)\s+)?χωρ(?:ο|οι|ου|ων)\s+αποθηκευσ(?:η|ης|εων)\b/i.test(norm) ||
+        /\b(?:κεν(?:ο|οι|ου|ων)\s+)?αποθηκευτικ(?:ο|οι|ου|ων)\s+χωρ(?:ο|οι|ου|ων)\b/i.test(rawNormCheck) ||
+        /\b(?:κεν(?:ο|οι|ου|ων)\s+)?χωρ(?:ο|οι|ου|ων)\s+αποθηκευσ(?:η|ης|εων)\b/i.test(rawNormCheck)
+      ) {
+        return 'Κενοί Αποθηκευτικοί Χώροι';
+      }
+      if (
+        /\bκεφαλωτ(?:εσ|η|ων)\s+κραμβ(?:εσ|η|ων)(?:\s+(?:κραμπ[ιαοεσων]*|λαχαν[οαεσων]*))?\b/i.test(norm) ||
+        /\bκεφαλωτ(?:εσ|η|ων)\s+κραμβ(?:εσ|η|ων)(?:\s+(?:κραμπ[ιαοεσων]*|λαχαν[οαεσων]*))?\b/i.test(rawNormCheck) ||
+        /\bκραμπ(?:ι|ια|εσ|η|ων)\b/i.test(norm)
+      ) {
+        return 'Κραμβοειδή';
+      }
+            if (
+        /\bελι(?:α|ασ|εσ|ων|ου)?\s+ανω\s+των\s+3\s+ετων\b/i.test(norm) ||
+        /\bελι(?:α|ασ|εσ|ων|ου)?\s+ανω\s+των\s+3\s+ετων\b/i.test(rawNormCheck) ||
+        /\bελι(?:α|ασ|εσ|ων|ου)?\s+ελαιοποιησιμ(?:η|εσ|ιασ|ων|ησ|ου)\b/i.test(norm) ||
+        /\bελαιοποιησιμ(?:η|εσ|ιασ|ων|ησ|ου)\s+ελι(?:α|ασ|εσ|ων|ου)?\b/i.test(norm) ||
+        /\bελι(?:α|ασ|εσ|ων|ου)?\s+ελαιοποιησιμ(?:η|εσ|ιασ|ων|ησ|ου)\b/i.test(rawNormCheck) ||
+        /\bελαιοποιησιμ(?:η|εσ|ιασ|ων|ησ|ου)\s+ελι(?:α|ασ|εσ|ων|ου)?\b/i.test(rawNormCheck)
+      ) {
+        return 'Ελιά';
+      }
+      if (
+        /\bκεχρ(?:ι|ια|ιου|ιων|ισ)\b/i.test(norm) ||
+        /\bκεχροσεταρ(?:ια|ιεσ|ιασ|ιων|ιο|ιου)\b/i.test(norm) ||
+        /\bκεχρ(?:ι|ια|ιου|ιων|ισ)\b/i.test(rawNormCheck) ||
+        /\bκεχροσεταρ(?:ια|ιεσ|ιασ|ιων|ιο|ιου)\b/i.test(rawNormCheck)
+      ) {
+        return 'Κεχρί';
+      }
+      if (
+        /\bσοργ(?:ο|οσ|ου|ων|α)?\b/i.test(norm) ||
+        /\bσοργ(?:ο|οσ|ου|ων|α)?\b/i.test(rawNormCheck)
+      ) {
+        return 'Σόργο';
+      }
+      if (/\bδενδρυλλ[ιαοωηεσ]*/i.test(norm) || /\bδενδρυλλ[ιαοωηεσ]*/i.test(rawNormCheck)) {
+        return 'Δενδρύλλια σε Φυτώρια';
+      }
+
+      if (/εαραξοτευτλ/i.test(norm) || /εαραξοτευτλ/i.test(rawNormCheck)) {
+        return 'Τεύτλα';
+      }
+
+      return titleCaseGreek(norm);
+    }
+
+    function extractCropsFromUse(useObj) {
+      const rawCrop = (useObj && useObj.crop) ? useObj.crop.toString() : '';
+      if (!rawCrop.trim()) return [];
+      const varietiesCtx = (useObj && useObj.varieties) ? useObj.varieties.toString() : '';
+
+      const colonNormalized = rawCrop.replace(/^[^:]{2,35}:\s*/i, '');
+      const withoutParentheses = colonNormalized.replace(/\([^)]*\)/g, ' ');
+
+      const rawSegments = withoutParentheses
+        .split(/\s*,\s*|\s+και\s+|\s*\/\s*|\s*;\s*|\s*\|\s*/i)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const results = [];
+      for (const seg of rawSegments) {
+        const segNorm = normalizeText(seg)
+          .replace(/l/g, 'λ')
+          .replace(/[*†‡]+/g, ' ')
+          .replace(/(^|\s)ψυχανθ[ηωνοεσ]*(?=\s|$)/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        const words = segNorm.split(' ').filter(Boolean);
+        const fullCtx = `${seg} ${colonNormalized} ${varietiesCtx}`;
+
+        const matchedWords = words.filter(w => SPACE_SEPARATED_CROPS.includes(w));
+        if (words.length >= 2 && matchedWords.length >= 2) {
+          for (const w of matchedWords) {
+            if (CUCUMBER_TOKENS.has(w)) {
+              resolveCucumberCrops(fullCtx).forEach(c => results.push(c));
+            } else if (hasGrapeToken(w)) {
+              resolveGrapeCrops(fullCtx).forEach(c => results.push(c));
+            } else if (/\bφιστικ(?:ια|ιασ|ι|ιο|ιων|ες)?\b/i.test(w)) {
+              results.push('Κελυφωτό Φιστίκι');
+            } else if (/\bφουντουκ(?:ια|ιασ|ι|ιο|ιων)?\b/i.test(w)) {
+              results.push('Φουντούκια');
+            } else if (/\b(αντι[δβ][ιαοωεεσιν]*|κατσαρ[αοηωεεσιν]*)\b/i.test(w) && /αντι[δβ]/.test(segNorm)) {
+              results.push('Αντίδι');
+            } else {
+              const c = getCanonicalCropName(w, fullCtx);
+              if (c) results.push(c);
+            }
+          }
+        } else {
+          const hasCucumberWord = words.some(w => CUCUMBER_TOKENS.has(w));
+          const hasGrapeWord = hasGrapeToken(segNorm);
+          if (hasCucumberWord) {
+            resolveCucumberCrops(fullCtx).forEach(c => results.push(c));
+                              } else if (
+            /\bελι(?:α|ασ|εσ|ων|ου)?\s+ανω\s+των\s+3\s+ετων\b/i.test(segNorm) ||
+            /\bελι(?:α|ασ|εσ|ων|ου)?\s+ελαιοποιησιμ(?:η|εσ|ιασ|ων|ησ|ου)\b/i.test(segNorm) ||
+            /\bελαιοποιησιμ(?:η|εσ|ιασ|ων|ησ|ου)\s+ελι(?:α|ασ|εσ|ων|ου)?\b/i.test(segNorm)
+          ) {
+            results.push('Ελιά');
+          } else if (
+            /\bεσπεριδοειδ(?:η|ων|ησ|οσ|ου|εσ)?\b/i.test(segNorm)
+          ) {
+            results.push('Εσπεριδοειδή');
+          } else if (
+            /\bκαπν(?:οσ?|ο|α|ου|ων|εσ)?\b/i.test(segNorm)
+          ) {
+            results.push('Καπνά');
+          } else if (
+            /\bκατσαρ(?:α|ο|εσ|η|οσ|ου|ων)\b/i.test(segNorm)
+          ) {
+          } else if (
+            /\bκινεζικ(?:ο|α|ου|ων)\s+λαχαν(?:ο|α|ου|ων)(?:\s+(?:κ\.?α\.?|κα))?\b/i.test(segNorm)
+          ) {
+            results.push('Κινέζικο Λάχανο');
+          } else if (
+            /\bκλειστ(?:ων|οι|οσ|ου)\s+χωρ(?:ων|οι|οσ|ου)\b/i.test(segNorm)
+          ) {
+          } else if (
+            /^(?:κοκκιν(?:ο|α|η|ες|ου|ων|οσ)|αγρι(?:ο|α|η|ες|ου|ων|οσ))$/i.test(segNorm)
+          ) {
+          } else if (
+            /\bφραγκοσταφυλ(?:ο|α|ου|ων|οσ)?\b/i.test(segNorm)
+          ) {
+            results.push('Φραγκοστάφυλο');
+          } else if (
+            /\b(?:κοκκινοφυλλ(?:ο|α|ου|ων|οσ)?\s+)?κιχωρι(?:ο|α|οι|ου|ων|οσ)?(?:\s+ραντικι(?:ο|α|ου|ων)?)?\b/i.test(segNorm)
+          ) {
+            results.push('Κιχώριο (Ραντίκιο)');
+} else if (
+            /\bκεχρ(?:ι|ια|ιου|ιων|ισ)\b/i.test(segNorm) ||
+            /\bκεχροσεταρ(?:ια|ιεσ|ιασ|ιων|ιο|ιου)\b/i.test(segNorm)
+          ) {
+            results.push('Κεχρί');
+          } else if (
+            /\bσοργ(?:ο|οσ|ου|ων|α)?\b/i.test(segNorm)
+          ) {
+            results.push('Σόργο');
+} else if (
+            /\bκεφαλωτ(?:εσ|η|ων)\s+κραμβ(?:εσ|η|ων)(?:\s+(?:κραμπ[ιαοεσων]*|λαχαν[οαεσων]*))?\b/i.test(segNorm) ||
+            /\bκραμπ(?:ι|ια|εσ|η|ων)\b/i.test(segNorm)
+          ) {
+            results.push('Κραμβοειδή');
+          } else if (
+            /\b(?:κεν(?:ο|οι|ου|ων)\s+)?αποθηκευτικ(?:ο|οι|ου|ων)\s+χωρ(?:ο|οι|ου|ων)\b/i.test(segNorm) ||
+            /\b(?:κεν(?:ο|οι|ου|ων)\s+)?χωρ(?:ο|οι|ου|ων)\s+αποθηκευσ(?:η|ης|εων)\b/i.test(segNorm)
+          ) {
+            results.push('Κενοί Αποθηκευτικοί Χώροι');
+          } else if (/\b(?:κελυφωτ(?:ο|α|η|ες|ου|ων)?\s+)?φιστικ(?:ια|ιασ|ι|ιο|ιων|ες)?\b/i.test(segNorm)) {
+            results.push('Κελυφωτό Φιστίκι');
+          } else if (/\bφουντουκ(?:ια|ιασ|ι|ιο|ιων)?\b/i.test(segNorm)) {
+            results.push('Φουντούκια');
+          } else if (hasGrapeWord) {
+            resolveGrapeCrops(fullCtx).forEach(c => results.push(c));
+                    } else if (
+            /\b(?:κολοκυθοειδ|κολοκυνθοειδ)/i.test(segNorm) ||
+            /\b(?:μη\s+εδωδιμ|βρωσιμ)(?:ο|οσ|ου|ων|α|η|εσ)?\s+φλοι(?:ο|οσ|ου|ων)?\b/i.test(segNorm)
+          ) {
+            results.push('Κολοκυθοειδή');
+          } else if (
+            /\bκραμβοειδ/i.test(segNorm) ||
+            /\bκραμπ(?:ι|ια|εσ|η|ων)?(?:\s+(?:κοκκιν(?:ο|α|η|ες)|λευκ(?:ο|α|η|ες)|σαβοι))?\b/i.test(segNorm) ||
+            /\bσαβοι\b/i.test(segNorm)
+          ) {
+            results.push('Κραμβοειδή');
+          } else if (
+            /\bκρεμμυδοειδ/i.test(segNorm) ||
+            /\bκρεμμυδ(?:ι|ια|ακι|ακια|ιου|ιων|οσ)?(?:\s+(?:ξερ(?:ο|α|η|εσ)|χλωρ(?:ο|α|η|εσ)|φρεσκ(?:ο|α|η|εσ)|λαχανικ(?:α|ων)))?\b/i.test(segNorm)
+          ) {
+            results.push('Κρεμμυδοειδή');
+          } else if (
+            /\bκτηνοτροφικ(?:α|ο|ων|ου)\s+τευτλ(?:α|ο|ων|ου)(?:\s+παντζαρ(?:ι|ια|ιου|ιων))?\b/i.test(segNorm)
+          ) {
+            results.push('Κτηνοτροφικά Τεύτλα');
+} else if (/\bκαρ+υδ(?:ια|ιασ|ι|ιο|ιων)?(?:\s+βραζιλ(?:ιασ|ια)?)?\b/i.test(segNorm)) {
+            results.push('Καρύδια');
+} else if (/εαραξοτευτλ/i.test(segNorm)) {
+            results.push('Τεύτλα');
+} else if (/\b(αρακα|αρακασ|αρακαδεσ|αρακαδων|μπιζελ)/i.test(segNorm)) {
+            results.push('Μπιζέλι / Αρακάς');
+          } else {
+            const c = getCanonicalCropName(seg, fullCtx);
+            if (c) results.push(c);
+          }
+        }
+      }
+
+      return Array.from(new Set(results)).filter(c => {
+        const n = normalizeText(c).replace(/\s+/g, ' ').trim();
+        return c && !EXCLUDED_CROPS_NORM.has(n);
+      });
+    }
+
+    function useMatchesCrop(useObj, selectedCrop) {
+      if (!selectedCrop) return true;
+      return extractCropsFromUse(useObj).includes(selectedCrop);
+    }
+
+    function buildAlphaBar() {
+      const letters = ['ΟΛΑ', 'Α','Β','Γ','Δ','Ε','Ζ','Η','Θ','Ι','Κ','Λ','Μ','Ν','Ξ','Ο','Π','Ρ','Σ','Τ','Υ','Φ','Χ','Ψ','Ω','A-Z','0-9'];
+      alphaBar.innerHTML = letters.map(l =>
+        `<button type="button" class="alpha-btn ${l === 'ΟΛΑ' ? 'active' : ''}" data-letter="${l === 'ΟΛΑ' ? '' : l}">${l}</button>`
+      ).join('');
+
+      alphaBar.querySelectorAll('.alpha-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          alphaBar.querySelectorAll('.alpha-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedLetter = btn.dataset.letter;
+          renderResults();
+        });
+      });
+    }
+
+    function populateMoaSelect(targetSelect, selectedCategory, defaultLabel, keepCurrent) {
+      const prevVal = keepCurrent ? targetSelect.value : '';
+      const pool = selectedCategory
+        ? products.filter(p => categoryMatches(p, selectedCategory))
+        : products;
+
+      const moaSet = new Set();
+      let hasUnspecified = false;
+
+      pool.forEach(p => {
+        const moa = getCleanMoa(p);
+        if (moa) {
+          moaSet.add(moa);
+        } else {
+          hasUnspecified = true;
+        }
+      });
+
+      const moas = sortGreek(Array.from(moaSet));
+      let html = `<option value="">${defaultLabel}</option>` +
+        moas.map(m => `<option value="${escapeHtml(m)}">Ομάδα ${escapeHtml(m)}</option>`).join('');
+
+
+
+      targetSelect.innerHTML = html;
+
+      const validValues = new Set(Array.from(targetSelect.options).map(o => o.value));
+      targetSelect.value = validValues.has(prevVal) ? prevVal : '';
+    }
+
+    function populateDropdowns() {
+      const cropsSet = new Set();
+      const distributorsSet = new Set();
+      const categoriesSet = new Set();
+      const activesSet = new Set();
+      const namesSet = new Set();
+
+      products.forEach(p => {
+        if (p && p.name) namesSet.add(p.name.trim());
+        extractProductCategories(p).forEach(c => categoriesSet.add(c));
+        if (p && p.activeIngredient) activesSet.add(p.activeIngredient.trim());
+        getDistributorList(p).forEach(d => {
+          if (!isUnspecifiedDistributor(d)) distributorsSet.add(d);
+        });
+
+        ((p && p.uses) || []).forEach(u => {
+          if (u && typeof u.crop === 'string') {
+            const uNorm = normalizeText(u.crop).replace(/\s+/g, ' ');
+            const parts = u.crop.split(/(\s*,\s*|\s+και\s+|\s*\/\s*)/i);
+            let changedDend = false;
+            const rebuilt = parts.map(part => {
+              if (/^(\s*,\s*|\s+και\s+|\s*\/\s*)$/i.test(part)) return part;
+              const pn = normalizeText(part).replace(/\s+/g, ' ').trim();
+              if (pn === 'δενδρυλλια' || pn === 'δενδρυλλιο' || pn === 'δενδρυλλια σε φυτωρια' || pn === 'δενδρυλλια σε φυτωρια'.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()) {
+                changedDend = true;
+                return 'Δενδρύλλια σε Φυτώρια';
+              }
+              return part;
+            });
+            if (changedDend) {
+              u.crop = rebuilt.join('').replace(/\s+/g, ' ').trim();
+            }
+            if (
+              uNorm.includes('αγροι μετα τη συγκομιδη') ||
+              uNorm.includes('αγροσ μετα τη συγκομιδη') ||
+              uNorm.startsWith('αγροι ') ||
+              uNorm.startsWith('αγροσ ') ||
+              uNorm === 'αγροι' ||
+              uNorm === 'αγροσ'
+            ) {
+              u.crop = 'Αγροί μετά τη συγκομιδή της καλλιέργειας ή πριν την κατεργασία του εδάφους για σπορά';
+            } else if (uNorm.includes('ακαλλιεργητεσ εκτασεισ')) {
+              u.crop = 'Ακαλλιέργητες εκτάσεις';
+            } else if (uNorm.includes('αδειεσ αποθηκεσ σιτηρων')) {
+              u.crop = 'Άδειες αποθήκες σιτηρών';
+            }
+          }
+          extractCropsFromUse(u).forEach(c => cropsSet.add(c));
+        });
+      });
+
+      ['Δεν Αναφέρεται', 'Δεν αναφέρεται', 'Δενδρα', 'Δένδρα', 'Δενδροκομικες Καλλιέργειες', 'Δενδροκομικές Καλλιέργειες', 'Κ.α.', 'Κ.Α.', 'Και Λοιπες Σαλατες', 'Και Λοιπές Σαλάτες', 'Λοιπές Σαλάτες', 'Καλλιεργεια Αναπτυσσομενη σε Γλαστρεσ', 'Καλλιέργεια Αναπτυσσόμενη σε Γλάστρες', 'Καλλιεργεια Αναπτυσσομενη σε Υποστρωματα', 'Καλλιέργεια Αναπτυσσόμενη σε Υποστρώματα', 'Καλλιεργεια Αναπτυσσομενη Στο Εδαφοσ', 'Καλλιέργεια Αναπτυσσόμενη Στο Έδαφος', 'Καλλιεργειεσ', 'Καλλιέργειες', 'Καλλιεργειεσ Βελτιωμενων Φυτων', 'Καλλιέργειες Βελτιωμένων Φυτών', 'Καλλιεργειεσ για Παραγωγη Σπορων Λουλουδιων', 'Καλλιέργειες για Παραγωγή Σπόρων Λουλουδιών', 'Καλλιεργειεσ για Σποροπαραγωγη', 'Καλλιέργειες για Σποροπαραγωγή', 'Καλλιεργειεσ Νεαρων Φυλλων', 'Καλλιέργειες Νέαρων Φύλλων'].forEach(badCrop => {
+        cropsSet.delete(badCrop);
+      });
+      const filteredCrops = Array.from(cropsSet).filter(c => {
+        const n = normalizeText(c).replace(/\s+/g, ' ').trim();
+        return !EXCLUDED_CROPS_NORM.has(n);
+      });
+      const crops = sortGreek(filteredCrops);
+      const distributors = sortGreek(Array.from(distributorsSet));
+      const categories = sortGreek(Array.from(categoriesSet));
+      const actives = sortGreek(Array.from(activesSet));
+      const names = sortGreek(Array.from(namesSet));
+
+      const fillSelect = (el, placeholder, list) => {
+        el.innerHTML = `<option value="">${placeholder}</option>` +
+          list.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      };
+
+      fillSelect(cropSelect, `-- Όλες οι καλλιέργειες (${crops.length}) --`, crops);
+      fillSelect(distributorCropSelect, '-- Όλες οι καλλιέργειες --', crops);
+      fillSelect(catCropSelect, '-- Όλες οι καλλιέργειες --', crops);
+      fillSelect(manageTargetCropSelect, `-- Επιλέξτε καλλιέργεια (${crops.length}) --`, crops);
+      fillSelect(managePresetCropSelect, '-- Επιλογή από υπάρχουσες --', crops);
+      fillSelect(distributorSelect, `-- Όλοι οι διανομείς (${distributors.length}) --`, distributors);
+      fillSelect(categorySelect, '-- Όλες οι κατηγορίες --', categories);
+      fillSelect(cropCatSelect, '-- Όλες οι κατηγορίες --', categories);
+      fillSelect(activeSelect, '-- Επιλέξτε δραστική ουσία --', actives);
+      fillSelect(nameSelect, '-- Επιλέξτε σκεύασμα --', names);
+
+      populateMoaSelect(catMoaSelect, categorySelect.value, '-- Όλες οι ομάδες τρόπου δράσης --', true);
+      populateMoaSelect(cropMoaSelect, cropCatSelect.value, '-- Όλες οι ομάδες --', true);
+
+      updatePestsForSelectedCrop();
+    }
+
+    // === Persistent User Crop Rules (survive remote/file/APK updates) ===
+    const CROP_RULES_STORAGE_KEY = 'cyagrosafe_user_crop_rules_v1';
+    const CROP_RULES_IDB_KEY = 'cyagrosafe_user_crop_rules';
+
+    function getDefaultCropRules() {
+      return {
+        renames: {},
+        removals: []
+      };
+    }
+
+    let userCropRules = getDefaultCropRules();
+
+    function normalizeCropRulesObj(raw) {
+      const base = getDefaultCropRules();
+      if (!raw || typeof raw !== 'object') return base;
+
+      if (raw.renames && typeof raw.renames === 'object') {
+        Object.entries(raw.renames).forEach(([fromCrop, toCrop]) => {
+          const f = (fromCrop || '').toString().trim();
+          const t = (toCrop || '').toString().trim();
+          if (f && t && f !== t) {
+            base.renames[f] = t;
+          }
+        });
+      }
+
+      if (Array.isArray(raw.removals)) {
+        raw.removals.forEach(c => {
+          const cropName = (c || '').toString().trim();
+          if (cropName && !base.removals.includes(cropName)) {
+            base.removals.push(cropName);
+          }
+        });
+      }
+      return base;
+    }
+
+    async function saveCropRules() {
+      userCropRules = normalizeCropRulesObj(userCropRules);
+      try {
+        localStorage.setItem(CROP_RULES_STORAGE_KEY, JSON.stringify(userCropRules));
+      } catch (_) {}
+      try {
+        const db = await openIDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(userCropRules, CROP_RULES_IDB_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (_) {}
+      renderSavedCropRulesUI();
+    }
+
+    async function loadCropRules() {
+      let loaded = null;
+      try {
+        const db = await openIDB();
+        loaded = await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get(CROP_RULES_IDB_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (_) {}
+
+      if (!loaded) {
+        try {
+          const lsRaw = localStorage.getItem(CROP_RULES_STORAGE_KEY);
+          if (lsRaw) loaded = JSON.parse(lsRaw);
+        } catch (_) {}
+      }
+
+      userCropRules = normalizeCropRulesObj(loaded);
+      renderSavedCropRulesUI();
+      return userCropRules;
+    }
+
+    function applySingleRenameToList(list, targetCrop, newCropName) {
+      let affectedUses = 0;
+      list.forEach(p => {
+        if (!p || !Array.isArray(p.uses)) return;
+        p.uses.forEach(u => {
+          if (!u || !u.crop) return;
+          const parts = u.crop.toString().split(/(\s*,\s*|\s+και\s+|\s*\/\s*)/i);
+          let changed = false;
+          const updatedParts = parts.map(part => {
+            if (/^(\s*,\s*|\s+και\s+|\s*\/\s*)$/i.test(part)) return part;
+            const canon = getCanonicalCropName(part);
+            if (canon === targetCrop) {
+              changed = true;
+              return newCropName;
+            }
+            return part;
+          });
+          if (changed) {
+            u.crop = updatedParts.join('').replace(/\s+/g, ' ').trim();
+            affectedUses++;
+          }
+        });
+      });
+      return affectedUses;
+    }
+
+    function applySingleRemovalToList(list, targetCrop, deleteEmptyRow = true) {
+      let affectedUses = 0;
+      let removedRows = 0;
+      list.forEach(p => {
+        if (!p || !Array.isArray(p.uses)) return;
+        const nextUses = [];
+        p.uses.forEach(u => {
+          if (!u || !u.crop) {
+            nextUses.push(u);
+            return;
+          }
+          const rawStr = u.crop.toString();
+          const hasTarget = extractCropsFromUse(u).includes(targetCrop);
+          if (!hasTarget) {
+            nextUses.push(u);
+            return;
+          }
+
+          affectedUses++;
+          const remainingTokens = rawStr
+            .split(/\s*,\s*|\s+και\s+|\s*\/\s*/i)
+            .map(t => t.trim())
+            .filter(t => t && getCanonicalCropName(t) !== targetCrop);
+
+          if (remainingTokens.length > 0) {
+            u.crop = remainingTokens.join(', ');
+            nextUses.push(u);
+          } else if (!deleteEmptyRow) {
+            u.crop = '';
+            nextUses.push(u);
+          } else {
+            removedRows++;
+          }
+        });
+        p.uses = nextUses;
+      });
+      return { affectedUses, removedRows };
+    }
+
+    function applySavedCropRulesToDataset(list) {
+      if (!Array.isArray(list)) return list;
+      const rules = normalizeCropRulesObj(userCropRules);
+
+      Object.entries(rules.renames).forEach(([fromCrop, toCrop]) => {
+        applySingleRenameToList(list, fromCrop, toCrop);
+      });
+
+      rules.removals.forEach(remCrop => {
+        applySingleRemovalToList(list, remCrop, true);
+      });
+
+      return list;
+    }
+
+    function renderSavedCropRulesUI() {
+      if (!savedCropRulesList) return;
+      const renameEntries = Object.entries(userCropRules.renames || {});
+      const removalEntries = Array.isArray(userCropRules.removals) ? userCropRules.removals : [];
+
+      if (!renameEntries.length && !removalEntries.length) {
+        savedCropRulesList.innerHTML = 'Δεν υπάρχουν αποθηκευμένοι μόνιμοι κανόνες ακόμα. Κάθε αλλαγή ή αφαίρεση που κάνεις παραπάνω αποθηκεύεται αυτόματα και ξαναεφαρμόζεται σε κάθε ενημέρωση βάσης.';
+        return;
+      }
+
+      const renameHtml = renameEntries.map(([fromC, toC], idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 8px; background:#f5f9f6; border-radius:6px; margin-bottom:4px;">
+          <span><strong>Αλλαγή:</strong> "${escapeHtml(fromC)}" → "<strong>${escapeHtml(toC)}</strong>"</span>
+          <button type="button" class="btn secondary rule-del-rename" data-idx="${idx}" style="padding:2px 7px; font-size:0.74rem;">✕</button>
+        </div>
+      `).join('');
+
+      const removalHtml = removalEntries.map((remC, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 8px; background:#fff5f5; border-radius:6px; margin-bottom:4px;">
+          <span><strong>Αφαίρεση:</strong> "${escapeHtml(remC)}"</span>
+          <button type="button" class="btn secondary rule-del-removal" data-idx="${idx}" style="padding:2px 7px; font-size:0.74rem;">✕</button>
+        </div>
+      `).join('');
+
+      savedCropRulesList.innerHTML = renameHtml + removalHtml;
+
+      savedCropRulesList.querySelectorAll('.rule-del-rename').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const idx = Number(btn.getAttribute('data-idx'));
+          const keys = Object.keys(userCropRules.renames);
+          if (keys[idx]) {
+            delete userCropRules.renames[keys[idx]];
+            await saveCropRules();
+          }
+        });
+      });
+
+      savedCropRulesList.querySelectorAll('.rule-del-removal').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const idx = Number(btn.getAttribute('data-idx'));
+          if (idx >= 0 && idx < userCropRules.removals.length) {
+            userCropRules.removals.splice(idx, 1);
+            await saveCropRules();
+          }
+        });
+      });
+    }
+
+    async function reApplyRulesOnCurrentProducts() {
+      if (!Array.isArray(products) || !products.length) return;
+      applySavedCropRulesToDataset(products);
+      try {
+        await saveToIDB(products);
+      } catch (_) {}
+      populateDropdowns();
+      renderResults();
+    }
+
+    async function applyCropMutation(mode) {
+      const targetCrop = manageTargetCropSelect.value;
+      if (!targetCrop) {
+        cropManagerMsg.textContent = 'Επίλεξε πρώτα μια καλλιέργεια από τη λίστα.';
+        return;
+      }
+
+      const newCropName = (manageNewCropInput.value || '').trim();
+      if (mode === 'rename' && !newCropName) {
+        cropManagerMsg.textContent = 'Γράψε το νέο όνομα καλλιέργειας ή διάλεξε έτοιμο όνομα.';
+        return;
+      }
+
+      let affectedUses = 0;
+      let removedRows = 0;
+
+      if (mode === 'rename') {
+        if (targetCrop !== newCropName) {
+          userCropRules.renames[targetCrop] = newCropName;
+          Object.keys(userCropRules.renames).forEach(k => {
+            if (userCropRules.renames[k] === targetCrop) {
+              userCropRules.renames[k] = newCropName;
+            }
+          });
+        }
+        userCropRules.removals = (userCropRules.removals || []).filter(c => c !== targetCrop);
+        affectedUses = applySingleRenameToList(products, targetCrop, newCropName);
+      } else if (mode === 'remove') {
+        const deleteEmptyRow = removeEmptyUseRowCheck.checked;
+        if (deleteEmptyRow && !userCropRules.removals.includes(targetCrop)) {
+          userCropRules.removals.push(targetCrop);
+        }
+        Object.keys(userCropRules.renames).forEach(k => {
+          if (k === targetCrop || userCropRules.renames[k] === targetCrop) {
+            delete userCropRules.renames[k];
+          }
+        });
+        const res = applySingleRemovalToList(products, targetCrop, deleteEmptyRow);
+        affectedUses = res.affectedUses;
+        removedRows = res.removedRows;
+      }
+
+      await saveCropRules();
+
+      try {
+        await saveToIDB(products);
+      } catch (_) {}
+
+      populateDropdowns();
+      renderResults();
+
+      if (mode === 'rename') {
+        cropManagerMsg.textContent = `Ενημερώθηκαν ${affectedUses} χρήσεις: "${targetCrop}" → "${newCropName}".`;
+        manageNewCropInput.value = '';
+        managePresetCropSelect.value = '';
+      } else {
+        cropManagerMsg.textContent = `Αφαιρέθηκε η καλλιέργεια "${targetCrop}" από ${affectedUses} χρήσεις (διαγράφηκαν ${removedRows} κενές γραμμές).`;
+      }
+    }
+
+    function downloadCurrentDatabaseJson() {
+      if (!products.length) {
+        cropManagerMsg.textContent = 'Δεν υπάρχει φορτωμένη βάση για λήψη.';
+        return;
+      }
+      const blob = new Blob([JSON.stringify(products, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cyagrosafe_db.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      cropManagerMsg.textContent = 'Κατέβηκε το ενημερωμένο cyagrosafe_db.json.';
+    }
+
+    function updatePestsForSelectedCrop() {
+      const chosenCrop = cropSelect.value;
+      const prevPest = pestSelect.value;
+      const pestsSet = new Set();
+
+      products.forEach(p => {
+        ((p && p.uses) || []).forEach(u => {
+          if (useMatchesCrop(u, chosenCrop) && u && u.pest) {
+            pestsSet.add(u.pest.trim());
+          }
+        });
+      });
+
+      const pests = sortGreek(Array.from(pestsSet));
+      pestSelect.innerHTML = `<option value="">-- Όλοι οι εχθροί / ασθένειες (${pests.length}) --</option>` +
+        pests.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+
+      if (pests.includes(prevPest)) {
+        pestSelect.value = prevPest;
+      }
+    }
+
+    function matchesAlpha(name, letter) {
+      if (!letter) return true;
+      const first = normalizeText(name).charAt(0).toUpperCase();
+      if (letter === '0-9') return /^[0-9]/.test(first);
+      if (letter === 'A-Z') return /^[A-Z]/.test(first);
+      return first === normalizeText(letter).toUpperCase();
+    }
+
+    function filterProducts() {
+      const onlyMatching = onlyMatchingRowsCheck.checked;
+      const entries = [];
+
+      products.forEach(product => {
+        if (!product || typeof product !== 'object') return;
+        const uses = Array.isArray(product.uses) ? product.uses : [];
+        const distList = getDistributorList(product);
+        const allDistLabel = distList.join(' | ');
+
+        if (activeTab === 'tab-crop-pest') {
+          const crop = cropSelect.value;
+          const pest = pestSelect.value;
+          const cat = cropCatSelect.value;
+          const moa = cropMoaSelect.value;
+
+          if (!categoryMatches(product, cat)) return;
+          if (!moaMatches(product, moa)) return;
+
+          const matchedUses = uses.filter(u => {
+            const cropOk = useMatchesCrop(u, crop);
+            const pestOk = !pest || (u.pest || '').trim() === pest;
+            return cropOk && pestOk;
+          });
+
+          if ((crop || pest) && matchedUses.length === 0) return;
+          entries.push({
+            product,
+            distributor: allDistLabel,
+            displayUses: (onlyMatching && (crop || pest)) ? matchedUses : uses,
+            hasRowFilter: Boolean(crop || pest)
+          });
+          return;
+        }
+
+        if (activeTab === 'tab-distributor') {
+          const pickedDist = distributorSelect.value;
+          const q = normalizeText(distributorSearchInput.value);
+          const crop = distributorCropSelect.value;
+
+          const matchedUses = uses.filter(u => useMatchesCrop(u, crop));
+          if (crop && matchedUses.length === 0) return;
+
+          const activeDists = pickedDist
+            ? distList.filter(d => d === pickedDist)
+            : distList.filter(d => !q || normalizeText(d).includes(q));
+
+          if ((pickedDist || q) && activeDists.length === 0) return;
+
+          if (activeDists.length > 1) {
+            activeDists.forEach(singleDist => {
+              entries.push({
+                product,
+                distributor: singleDist,
+                displayUses: (onlyMatching && crop) ? matchedUses : uses,
+                hasRowFilter: Boolean(crop)
+              });
+            });
+          } else {
+            entries.push({
+              product,
+              distributor: activeDists[0] || allDistLabel,
+              displayUses: (onlyMatching && crop) ? matchedUses : uses,
+              hasRowFilter: Boolean(crop)
+            });
+          }
+          return;
+        }
+
+        if (activeTab === 'tab-name') {
+          const pickedName = nameSelect.value;
+          const q = normalizeText(nameSearchInput.value);
+
+          if (pickedName && (product.name || '').trim() !== pickedName) return;
+          if (!matchesAlpha(product.name || '', selectedLetter)) return;
+          if (q) {
+            const hay = normalizeText(`${product.name} ${product.regNumber}`);
+            if (!hay.includes(q)) return;
+          }
+          entries.push({ product, distributor: allDistLabel, displayUses: uses, hasRowFilter: false });
+          return;
+        }
+
+        if (activeTab === 'tab-active') {
+          const pickedActive = activeSelect.value;
+          const q = normalizeText(activeSearchInput.value);
+
+          if (pickedActive && (product.activeIngredient || '').trim() !== pickedActive) return;
+          if (q && !normalizeText(product.activeIngredient).includes(q)) return;
+          entries.push({ product, distributor: allDistLabel, displayUses: uses, hasRowFilter: false });
+          return;
+        }
+
+        if (activeTab === 'tab-category') {
+          const cat = categorySelect.value;
+          const moa = catMoaSelect.value;
+          const crop = catCropSelect.value;
+
+          if (!categoryMatches(product, cat)) return;
+          if (!moaMatches(product, moa)) return;
+
+          const matchedUses = uses.filter(u => useMatchesCrop(u, crop));
+          if (crop && matchedUses.length === 0) return;
+
+          entries.push({
+            product,
+            distributor: allDistLabel,
+            displayUses: (onlyMatching && crop) ? matchedUses : uses,
+            hasRowFilter: Boolean(crop)
+          });
+          return;
+        }
+
+        const q = normalizeText(globalSearchInput.value);
+        if (!q) {
+          entries.push({ product, distributor: allDistLabel, displayUses: uses, hasRowFilter: false });
+          return;
+        }
+
+        const moaVal = getCleanMoa(product);
+        const tokens = q.split(/\s+/).filter(Boolean);
+        const modDateVal = getModificationDate(product);
+        const baseHay = normalizeText([
+          product.name,
+          allDistLabel,
+          product.regNumber,
+          product.expiryDate,
+          modDateVal,
+          product.activeIngredient,
+          product.category,
+          moaVal ? `ομαδα ${moaVal} ${moaVal}` : ''
+        ].join(' '));
+
+        const matchedUses = uses.filter(u => {
+          const canonCrops = extractCropsFromUse(u).join(' ');
+          const rowHay = normalizeText(`${baseHay} ${u.crop} ${canonCrops} ${u.varieties} ${u.pest}`);
+          return tokens.every(t => rowHay.includes(t));
+        });
+
+        const baseMatchesAll = tokens.every(t => baseHay.includes(t));
+        if (!baseMatchesAll && matchedUses.length === 0) return;
+
+        entries.push({
+          product,
+          distributor: allDistLabel,
+          displayUses: (onlyMatching && !baseMatchesAll) ? matchedUses : uses,
+          hasRowFilter: !baseMatchesAll
+        });
+      });
+
+      return entries;
+    }
+
+    function renderResults() {
+      countsText.textContent = `${products.length} σκευάσματα`;
+
+      if (!products.length) {
+        filterSummary.textContent = '';
+        resultsContainer.innerHTML = `
+          <div class="empty">
+            Πάτησε <strong>«Φόρτωση cyagrosafe_db.json»</strong> πάνω δεξιά για να φορτώσεις τη βάση δεδομένων.
+          </div>`;
+        return;
+      }
+
+      const items = filterProducts();
+      filterSummary.textContent = `Βρέθηκαν ${items.length} καταχωρήσεις από ${products.length} σκευάσματα`;
+
+      if (!items.length) {
+        resultsContainer.innerHTML = `
+          <div class="empty">
+            Δεν βρέθηκαν σκευάσματα για αυτή την επιλογή. Δοκίμασε διαφορετικά κριτήρια ή πάτησε «Καθαρισμός φίλτρων».
+          </div>`;
+        return;
+      }
+
+      resultsContainer.innerHTML = items.slice(0, 60).map(({ product: p, distributor, displayUses, hasRowFilter }) => {
+        const rowsHtml = displayUses.length
+          ? displayUses.map(u => {
+              const canonList = extractCropsFromUse(u);
+              const rawFallbackCrop = (u.crop || '-')
+                .replace(/\bκοκκιν(?:ο|α|η|ες|ου|ων|οσ)\b/gi, '')
+                .replace(/\bαγρι(?:ο|α|η|ες|ου|ων|οσ)\b/gi, '')
+                .replace(/\s*,\s*,/g, ', ')
+                .replace(/^\s*,\s*|\s*,\s*$/g, '')
+                .replace(/\s+/g, ' ')
+                .trim() || '-';
+              const cleanCropText = canonList.length ? canonList.join(', ') : rawFallbackCrop;
+              const varietiesHtml = u.varieties ? `<br><small>${escapeHtml(u.varieties)}</small>` : '';
+              return `
+                <tr class="${hasRowFilter ? 'highlight-row' : ''}">
+                  <td><strong>${escapeHtml(cleanCropText)}</strong>${varietiesHtml}</td>
+                  <td>${escapeHtml(u.pest || '-')}</td>
+                  <td>${escapeHtml(u.dosePer100L || '-')}</td>
+                  <td>${escapeHtml(u.dosePerDecare || '-')}</td>
+                  <td>${escapeHtml(u.sprayVolume || '-')}</td>
+                  <td>${escapeHtml(u.maxApplications || '-')}</td>
+                  <td><span class="phi-pill">${escapeHtml(u.phi || '-')}</span></td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="7">Δεν υπάρχουν καταχωρημένες χρήσεις.</td></tr>`;
+
+        const distMetaHtml = distributor
+          ? `<span><strong>Διανομέας:</strong> ${escapeHtml(distributor)}</span>`
+          : '';
+
+        const cleanMoa = getCleanMoa(p);
+        const modDate = getModificationDate(p);
+        const moaBadgeHtml = cleanMoa
+          ? `<span class="badge moa">Ομάδα Τρόπου Δράσης: ${escapeHtml(cleanMoa)}</span>`
+          : '';
+
+        return `
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="product-title">${escapeHtml(p.name || 'Χωρίς όνομα')}</h2>
+                <small style="color:var(--muted);">Αρ. Άδειας: <strong>${escapeHtml(p.regNumber || '-')}</strong> · Λήξη: <strong>${escapeHtml(p.expiryDate || '-')}</strong>${getModificationDate(p) ? ` · Τροποποίηση: <strong>${escapeHtml(getModificationDate(p))}</strong>` : ''}</small>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                ${extractProductCategories(p).length ? `<span class="badge">${escapeHtml(extractProductCategories(p).join(' / '))}</span>` : ''}
+                <span class="badge moa">Ομάδα Τρόπου Δράσης: ${escapeHtml(cleanMoa || 'Δεν αναφέρεται')}</span>
+                ${p.driveUrl ? `<a class="pdf-link" href="${escapeHtml(p.driveUrl)}" target="_blank" rel="noopener">Άδεια PDF ↗</a>` : ''}
+              </div>
+            </div>
+
+            <div class="meta">
+              ${distMetaHtml}
+              <span><strong>Δραστική ουσία:</strong> ${escapeHtml(p.activeIngredient || '-')}</span>
+              <span><strong>Ομάδα Τρόπου Δράσης:</strong> ${escapeHtml(cleanMoa || 'Δεν αναφέρεται')}</span>
+              <span><strong>Ημ. Τροποποίησης:</strong> ${escapeHtml(modDate || 'Δεν αναφέρεται')}</span>
+              <span><strong>Εμφανιζόμενες χρήσεις:</strong> ${displayUses.length} από ${(p.uses || []).length}</span>
+            </div>
+
+            <details class="uses-accordion">
+              <summary>
+                <span>
+                  <span class="accordion-chevron">▶</span>
+                  Καλλιέργειες &amp; Χρήσεις (${displayUses.length} από ${(p.uses || []).length})
+                </span>
+                <small style="color:var(--muted); font-weight:500;">Πάτησε για προβολή / απόκρυψη</small>
+              </summary>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Καλλιέργεια / Ποικιλίες</th>
+                      <th>Εχθρός / Ασθένεια</th>
+                      <th>Δόση / 100L</th>
+                      <th>Δόση / δεκ.</th>
+                      <th>Όγκος υγρού</th>
+                      <th>Εφαρμογές</th>
+                      <th>PHI</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
+            </details>
+          </article>
+        `;
+      }).join('') + (items.length > 60
+        ? `<div class="empty">Εμφανίζονται οι πρώτες 60 από ${items.length} καταχωρήσεις. Επίλεξε πιο συγκεκριμένο φίλτρο από το μενού.</div>`
+        : '');
+    }
+
+    toggleCropManagerBtn.addEventListener('click', () => {
+      cropManagerPanel.classList.toggle('open');
+      cropManagerMsg.textContent = '';
+    });
+
+    closeCropManagerBtn.addEventListener('click', () => {
+      cropManagerPanel.classList.remove('open');
+    });
+
+    managePresetCropSelect.addEventListener('change', () => {
+      if (managePresetCropSelect.value) {
+        manageNewCropInput.value = managePresetCropSelect.value;
+      }
+    });
+
+    renameCropBtn.addEventListener('click', () => applyCropMutation('rename'));
+    removeCropBtn.addEventListener('click', () => applyCropMutation('remove'));
+    downloadJsonBtn.addEventListener('click', downloadCurrentDatabaseJson);
+
+    exportCropRulesBtn.addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        rules: normalizeCropRulesObj(userCropRules)
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cyagrosafe_crop_rules.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      cropManagerMsg.textContent = 'Εξήχθη το αρχείο μόνιμων κανόνων καλλιεργειών (cyagrosafe_crop_rules.json).';
+    });
+
+    importCropRulesBtn.addEventListener('click', () => {
+      cropRulesFileInput.click();
+    });
+
+    cropRulesFileInput.addEventListener('change', event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          const raw = JSON.parse((e.target.result || '').toString().replace(/^﻿/, ''));
+          const incomingRules = normalizeCropRulesObj(raw && raw.rules ? raw.rules : raw);
+          userCropRules.renames = { ...userCropRules.renames, ...incomingRules.renames };
+          incomingRules.removals.forEach(c => {
+            if (!userCropRules.removals.includes(c)) userCropRules.removals.push(c);
+          });
+          await saveCropRules();
+          await reApplyRulesOnCurrentProducts();
+          cropManagerMsg.textContent = `Εισήχθησαν μόνιμοι κανόνες από το ${file.name} και εφαρμόστηκαν στη βάση.`;
+        } catch (err) {
+          cropManagerMsg.textContent = `Σφάλμα εισαγωγής κανόνων: ${err.message}`;
+        } finally {
+          cropRulesFileInput.value = '';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    clearCropRulesBtn.addEventListener('click', async () => {
+      userCropRules = getDefaultCropRules();
+      await saveCropRules();
+      cropManagerMsg.textContent = 'Καθαρίστηκαν οι αποθηκευμένοι μόνιμοι κανόνες καλλιεργειών.';
+    });
+
+    searchModeSelect.addEventListener('change', () => {
+      activeTab = searchModeSelect.value;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const targetPanel = document.getElementById(activeTab);
+      if (targetPanel) targetPanel.classList.add('active');
+      renderResults();
+    });
+
+    cropSelect.addEventListener('change', () => {
+      updatePestsForSelectedCrop();
+      renderResults();
+    });
+    pestSelect.addEventListener('change', renderResults);
+    cropCatSelect.addEventListener('change', () => {
+      populateMoaSelect(cropMoaSelect, cropCatSelect.value, '-- Όλες οι ομάδες --', false);
+      renderResults();
+    });
+    cropMoaSelect.addEventListener('change', renderResults);
+
+    distributorSelect.addEventListener('change', renderResults);
+    distributorSearchInput.addEventListener('input', renderResults);
+    distributorCropSelect.addEventListener('change', renderResults);
+
+    nameSelect.addEventListener('change', renderResults);
+    nameSearchInput.addEventListener('input', renderResults);
+
+    activeSelect.addEventListener('change', renderResults);
+    activeSearchInput.addEventListener('input', renderResults);
+
+    categorySelect.addEventListener('change', () => {
+      populateMoaSelect(catMoaSelect, categorySelect.value, '-- Όλες οι ομάδες τρόπου δράσης --', false);
+      renderResults();
+    });
+    catMoaSelect.addEventListener('change', renderResults);
+    catCropSelect.addEventListener('change', renderResults);
+
+    globalSearchInput.addEventListener('input', renderResults);
+    onlyMatchingRowsCheck.addEventListener('change', renderResults);
+
+    document.getElementById('expandAllUsesBtn').addEventListener('click', () => {
+      resultsContainer.querySelectorAll('details.uses-accordion').forEach(el => { el.open = true; });
+    });
+
+    document.getElementById('collapseAllUsesBtn').addEventListener('click', () => {
+      resultsContainer.querySelectorAll('details.uses-accordion').forEach(el => { el.open = false; });
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      cropSelect.value = '';
+      updatePestsForSelectedCrop();
+      pestSelect.value = '';
+      cropCatSelect.value = '';
+      populateMoaSelect(cropMoaSelect, '', '-- Όλες οι ομάδες --', false);
+      cropMoaSelect.value = '';
+      distributorSelect.value = '';
+      distributorSearchInput.value = '';
+      distributorCropSelect.value = '';
+      nameSelect.value = '';
+      nameSearchInput.value = '';
+      selectedLetter = '';
+      alphaBar.querySelectorAll('.alpha-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+      activeSelect.value = '';
+      activeSearchInput.value = '';
+      categorySelect.value = '';
+      populateMoaSelect(catMoaSelect, '', '-- Όλες οι ομάδες τρόπου δράσης --', false);
+      catMoaSelect.value = '';
+      catCropSelect.value = '';
+      globalSearchInput.value = '';
+      selectSearchControllers.forEach(ctrl => ctrl.reset());
+      renderResults();
+    });
+
+    fileInput.addEventListener('change', event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      dbStatus.className = '';
+      dbStatus.textContent = `Ανάγνωση αρχείου ${file.name}...`;
+
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          const rawText = (e.target.result || '').toString().replace(/^\uFEFF/, '').trim();
+          if (!rawText) throw new Error('Το αρχείο είναι εντελώς κενό.');
+
+          const parsed = JSON.parse(rawText);
+          if (!Array.isArray(parsed)) throw new Error('Το JSON δεν περιέχει πίνακα σκευασμάτων.');
+
+          products = applySavedCropRulesToDataset(sanitizeProductsDistributors(parsed));
+          populateDropdowns();
+          renderResults();
+
+          try {
+            localStorage.removeItem(LEGACY_STORAGE_KEY);
+            await saveToIDB(products);
+            dbStatus.textContent = `Φορτώθηκαν & αποθηκεύτηκαν ${products.length} σκευάσματα (${file.name}).`;
+          } catch (_) {
+            dbStatus.textContent = `Φορτώθηκαν ${products.length} σκευάσματα στη μνήμη (${file.name}).`;
+          }
+        } catch (err) {
+          dbStatus.className = 'status-error';
+          dbStatus.textContent = `Σφάλμα φόρτωσης (${file.name}): ${err.message}`;
+        } finally {
+          fileInput.value = '';
+        }
+      };
+      reader.onerror = () => {
+        dbStatus.className = 'status-error';
+        dbStatus.textContent = 'Αδυναμία ανάγνωσης του αρχείου από τη συσκευή.';
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+
+    // === In-Dropdown Search Enhancement (for all <select> except searchModeSelect) ===
+    const selectSearchControllers = new Map();
+    let currentlyOpenDropdown = null;
+
+    function closeAllCustomDropdowns(exceptWrapper = null) {
+      document.querySelectorAll('.dd-wrapper.open').forEach(w => {
+        if (w !== exceptWrapper) {
+          w.classList.remove('open');
+          const inp = w.querySelector('.dd-search-input');
+          const clr = w.querySelector('.dd-search-clear');
+          if (inp && inp.value) {
+            inp.value = '';
+            if (clr) clr.classList.remove('visible');
+          }
+        }
+      });
+      if (!exceptWrapper) currentlyOpenDropdown = null;
+    }
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.dd-wrapper')) {
+        closeAllCustomDropdowns(null);
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && currentlyOpenDropdown) {
+        const closed = currentlyOpenDropdown;
+        closeAllCustomDropdowns(null);
+        const trig = closed.querySelector('.dd-trigger');
+        if (trig) trig.focus();
+      }
+    });
+
+    function initSearchableSelects() {
+      const allSelects = document.querySelectorAll('select:not(#searchModeSelect)');
+      allSelects.forEach(sel => {
+        if (sel.dataset.searchableInit === '1') return;
+        sel.dataset.searchableInit = '1';
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'dd-wrapper';
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'dd-trigger';
+        trigger.setAttribute('aria-expanded', 'false');
+
+        const triggerLabel = document.createElement('span');
+        triggerLabel.className = 'dd-trigger-label';
+
+        const arrow = document.createElement('span');
+        arrow.className = 'dd-arrow';
+        arrow.textContent = '▾';
+
+        trigger.appendChild(triggerLabel);
+        trigger.appendChild(arrow);
+
+        const menu = document.createElement('div');
+        menu.className = 'dd-menu';
+
+        const searchBox = document.createElement('div');
+        searchBox.className = 'dd-search-box';
+
+        const searchInput = document.createElement('input');
+        searchInput.type = 'search';
+        searchInput.className = 'dd-search-input';
+        searchInput.placeholder = 'Αναζήτηση μέσα στη λίστα...';
+        searchInput.setAttribute('aria-label', 'Αναζήτηση μέσα στη λίστα');
+
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'dd-search-clear';
+        clearBtn.textContent = '✕';
+        clearBtn.title = 'Καθαρισμός αναζήτησης';
+
+        searchBox.appendChild(searchInput);
+        searchBox.appendChild(clearBtn);
+
+        const optionsList = document.createElement('div');
+        optionsList.className = 'dd-options-list';
+
+        menu.appendChild(searchBox);
+        menu.appendChild(optionsList);
+
+        sel.parentNode.insertBefore(wrapper, sel);
+        wrapper.appendChild(trigger);
+        wrapper.appendChild(menu);
+        wrapper.appendChild(sel);
+        sel.classList.add('dd-native-hidden');
+
+        function getOptionsSnapshot() {
+          return Array.from(sel.options).map(opt => ({
+            value: opt.value,
+            text: opt.textContent
+          }));
+        }
+
+        function updateTriggerLabel() {
+          const currentOpt = Array.from(sel.options).find(o => o.value === sel.value) || sel.options[0];
+          triggerLabel.textContent = currentOpt ? currentOpt.textContent : '-- Επιλογή --';
+        }
+
+        function selectValue(val) {
+          if (sel.value !== val) {
+            sel.value = val;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          updateTriggerLabel();
+          closeAllCustomDropdowns(null);
+          trigger.focus();
+        }
+
+        function renderMenuOptions() {
+          const rawQ = searchInput.value || '';
+          const normQ = normalizeText(rawQ);
+          clearBtn.classList.toggle('visible', rawQ.length > 0);
+
+          const allOpts = getOptionsSnapshot();
+          const filtered = allOpts.filter(opt => {
+            if (!normQ) return true;
+            return normalizeText(opt.text).includes(normQ);
+          });
+
+          if (!filtered.length) {
+            optionsList.innerHTML = `<div class="dd-empty">Δεν βρέθηκαν επιλογές</div>`;
+            return;
+          }
+
+          optionsList.innerHTML = filtered.map(opt => {
+            const isSel = opt.value === sel.value;
+            return `<div class="dd-option ${isSel ? 'selected' : ''}" data-val="${escapeHtml(opt.value)}">${escapeHtml(opt.text)}</div>`;
+          }).join('');
+
+          optionsList.querySelectorAll('.dd-option').forEach(row => {
+            row.addEventListener('click', e => {
+              e.stopPropagation();
+              selectValue(row.getAttribute('data-val') ?? '');
+            });
+          });
+        }
+
+        trigger.addEventListener('click', e => {
+          e.stopPropagation();
+          const willOpen = !wrapper.classList.contains('open');
+          closeAllCustomDropdowns(willOpen ? wrapper : null);
+          if (willOpen) {
+            wrapper.classList.add('open');
+            trigger.setAttribute('aria-expanded', 'true');
+            currentlyOpenDropdown = wrapper;
+            renderMenuOptions();
+            setTimeout(() => searchInput.focus(), 0);
+          } else {
+            trigger.setAttribute('aria-expanded', 'false');
+            currentlyOpenDropdown = null;
+          }
+        });
+
+        searchInput.addEventListener('click', e => e.stopPropagation());
+        searchInput.addEventListener('input', () => renderMenuOptions());
+        searchInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const firstOpt = optionsList.querySelector('.dd-option');
+            if (firstOpt) {
+              selectValue(firstOpt.getAttribute('data-val') ?? '');
+            }
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            const firstOpt = optionsList.querySelector('.dd-option');
+            if (firstOpt) firstOpt.focus();
+          }
+        });
+
+        clearBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          searchInput.value = '';
+          renderMenuOptions();
+          searchInput.focus();
+        });
+
+        const observer = new MutationObserver(() => {
+          updateTriggerLabel();
+          if (wrapper.classList.contains('open')) {
+            renderMenuOptions();
+          }
+        });
+        observer.observe(sel, { childList: true, subtree: true });
+
+        sel.addEventListener('change', () => {
+          updateTriggerLabel();
+        });
+
+        updateTriggerLabel();
+        selectSearchControllers.set(sel.id, {
+          reset: () => {
+            searchInput.value = '';
+            clearBtn.classList.remove('visible');
+            updateTriggerLabel();
+            if (wrapper.classList.contains('open')) {
+              renderMenuOptions();
+            }
+          },
+          syncCache: () => {
+            updateTriggerLabel();
+            if (wrapper.classList.contains('open')) {
+              renderMenuOptions();
+            }
+          }
+        });
+      });
+    }
+
+    buildAlphaBar();
+    initSearchableSelects();
+
+    const DEFAULT_REMOTE_DB_URL = 'https://raw.githubusercontent.com/kneknasevr/agrosafe-cy/main/www/cyagrosafe_db.json';
+    const REMOTE_URL_STORAGE_KEY = 'cyagrosafe_remote_db_url_v1';
+    const syncRemoteBtn = document.getElementById('syncRemoteBtn');
+    const setRemoteUrlBtn = document.getElementById('setRemoteUrlBtn');
+    const syncBadge = document.getElementById('syncBadge');
+
+    function getRemoteDbUrl() {
+      return (localStorage.getItem(REMOTE_URL_STORAGE_KEY) || DEFAULT_REMOTE_DB_URL).trim();
+    }
+
+    async function applyIncomingDataset(rawArray, sourceLabel, persistToIdb) {
+      if (!Array.isArray(rawArray) || rawArray.length === 0) return false;
+      products = applySavedCropRulesToDataset(sanitizeProductsDistributors(rawArray));
+      dbStatus.className = '';
+      dbStatus.textContent = `Φορτώθηκαν ${products.length} σκευάσματα (${sourceLabel}).`;
+      populateDropdowns();
+      renderResults();
+      if (persistToIdb) {
+        try {
+          await saveToIDB(products);
+        } catch (_) {}
+      }
+      return true;
+    }
+
+    async function syncDatabaseFromRemote(showAlerts) {
+      const url = getRemoteDbUrl();
+      if (!url || url.includes('YOUR_USERNAME')) {
+        if (showAlerts) {
+          alert('Πάτησε πρώτα «URL Βάσης» και βάλε το Raw GitHub URL του cyagrosafe_db.json.');
+        }
+        return;
+      }
+      try {
+        syncBadge.textContent = 'Συγχρονισμός...';
+        const resp = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const freshData = await resp.json();
+        if (!Array.isArray(freshData) || freshData.length === 0) {
+          throw new Error('Κενή ή μη έγκυρη λίστα.');
+        }
+        await applyIncomingDataset(freshData, 'ενημερωμένη βάση online', true);
+        const nowStr = new Date().toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
+        syncBadge.textContent = `Online ✓ ${nowStr}`;
+        if (showAlerts) {
+          alert(`Ενημερώθηκε η βάση (${freshData.length} σκευάσματα).`);
+        }
+      } catch (err) {
+        syncBadge.textContent = 'Offline / Τοπική';
+        if (showAlerts) {
+          alert('Δεν έγινε ενημέρωση από το διαδίκτυο (' + err.message + '). Χρησιμοποιείται η αποθηκευμένη βάση.');
+        }
+      }
+    }
+
+    syncRemoteBtn.addEventListener('click', () => syncDatabaseFromRemote(true));
+    setRemoteUrlBtn.addEventListener('click', () => {
+      const current = getRemoteDbUrl();
+      const entered = prompt('Εισάγετε το Raw GitHub URL του cyagrosafe_db.json:', current);
+      if (entered !== null) {
+        const cleaned = entered.trim();
+        if (cleaned) {
+          localStorage.setItem(REMOTE_URL_STORAGE_KEY, cleaned);
+        } else {
+          localStorage.removeItem(REMOTE_URL_STORAGE_KEY);
+        }
+        syncDatabaseFromRemote(true);
+      }
+    });
+
+    (async function initSavedDatabase() {
+      await loadCropRules();
+      let loadedLocal = false;
+      try {
+        const idbData = await loadFromIDB();
+        if (Array.isArray(idbData) && idbData.length > 0) {
+          loadedLocal = await applyIncomingDataset(idbData, 'τοπική βάση', false);
+        }
+      } catch (_) {}
+
+      if (!loadedLocal) {
+        try {
+          const saved = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (saved) {
+            loadedLocal = await applyIncomingDataset(JSON.parse(saved), 'τοπική μνήμη', true);
+          }
+        } catch (_) {}
+      }
+
+      if (!loadedLocal) {
+        try {
+          const bundledResp = await fetch('./cyagrosafe_db.json', { cache: 'no-store' });
+          if (bundledResp.ok) {
+            const bundledData = await bundledResp.json();
+            loadedLocal = await applyIncomingDataset(bundledData, 'ενσωματωμένη βάση APK', true);
+          }
+        } catch (_) {}
+      }
+
+      const url = getRemoteDbUrl();
+      if (url && !url.includes('YOUR_USERNAME')) {
+        syncDatabaseFromRemote(false);
+      } else {
+        syncBadge.textContent = loadedLocal ? 'Τοπική ✓' : 'Χωρίς βάση';
+      }
+    })();
+  </script>
+</body>
+</html>
